@@ -38,6 +38,19 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
 
   const progress = loadCountryProgress(data.id, data);
   const landmarks = data.landmarks ?? [data.landmark].filter(Boolean);
+  // pause menu (Esc)
+  let pauseEl = null;
+  const onPauseKey = (e) => {
+    if (e.code !== 'Escape') return;
+    if (pauseEl) { pauseEl.remove(); pauseEl = null; frozen = false; return; }
+    if (hud.isModalOpen() || cinematic) return;
+    frozen = true; player.vx = player.vz = 0;
+    pauseEl = document.createElement('div'); pauseEl.className = 'gq-pause';
+    pauseEl.innerHTML = `<div class="gq-panel"><h2>Paused</h2><p>${data.name}</p><button class="gq-btn" data-a="resume">Resume</button><button class="gq-btn ghost" data-a="globe">Return to the globe</button><small>Progress saves automatically.</small></div>`;
+    pauseEl.addEventListener('click', (ev) => { const a = ev.target.dataset && ev.target.dataset.a; if (a === 'resume') { pauseEl.remove(); pauseEl = null; frozen = false; } else if (a === 'globe') { pauseEl.remove(); pauseEl = null; frozen = false; onReturnToGlobe(); } });
+    ui.appendChild(pauseEl);
+  };
+  window.addEventListener('keyup', onPauseKey);
   const colliders = []; const interactables = []; const updaters = []; const pois = []; const hintProviders = []; let frozen = false, cinematic = null;
 
   // player
@@ -169,7 +182,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     addPoi(p) { pois.push(p); },
     note(title, text) { appendJournalEntry({ title, text }); hud.addJournal(title, text); hud.toast(`Journal updated: ${title}`, 3600); audio.ping(); },
     grant(n, title, text) { progress.knowledge += n; saveCountryProgress(data.id, progress); if (title) { appendJournalEntry({ title, text }); hud.addJournal(title, text); } hud.pulseKnowledge(); audio.ping(); refreshHud(); },
-    dispose() { cancelAnimationFrame(raf); removeEventListener('resize', onResize); renderer.domElement.removeEventListener('pointerdown', click); input.dispose(); audio.dispose(); hud.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+    dispose() { window.removeEventListener('keyup', onPauseKey); pauseEl?.remove(); cancelAnimationFrame(raf); removeEventListener('resize', onResize); renderer.domElement.removeEventListener('pointerdown', click); input.dispose(); audio.dispose(); hud.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
   return api;
 }

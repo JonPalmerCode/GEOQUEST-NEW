@@ -90,3 +90,9 @@ button { font:inherit; cursor:pointer; }
 .gq-raise { background:linear-gradient(#e0b04a,#b8862e); color:#2a1d0a; font-weight:700; box-shadow:0 0 18px rgba(240,190,90,.55); }
 
 .gq-explore::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 58%, rgba(8,10,16,.38) 100%); }
+
+.gq-pause { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(5,8,12,.55); backdrop-filter:blur(3px); z-index:50; pointer-events:auto; }
+.gq-pause .gq-panel { display:flex; flex-direction:column; gap:10px; min-width:260px; padding:22px 28px; text-align:center; }
+.gq-pause h2 { margin:0; color:var(--gold); letter-spacing:.12em; } .gq-pause p { margin:0 0 6px; opacity:.8; } .gq-pause small { opacity:.55; }
+#gq-fade { position:fixed; inset:0; background:#05080c; opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:99; display:flex; align-items:center; justify-content:center; color:#d4a24c; letter-spacing:.2em; font:600 14px system-ui; }
+#gq-fade.on { opacity:1; pointer-events:auto; }

@@ -11,7 +11,14 @@ let current = null; // { dispose }
 function clearUi() { ui.replaceChildren(); }
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
 function toast(msg, ms = 3800) { const t = el(`<div class="gq-toast"></div>`); t.textContent = msg; ui.appendChild(t); setTimeout(() => t.remove(), ms); }
-function swap(next) { current?.dispose(); current = next; }
+const fade = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'gq-fade' }));
+let fadeTimer = 0;
+function swap(next) {
+  // dim the screen while one scene is replaced by the next, then lift it once the new one has drawn
+  fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; clearTimeout(fadeTimer);
+  current?.dispose(); current = next;
+  fadeTimer = setTimeout(() => { fade.style.transition = ''; fade.classList.remove('on'); }, next ? 350 : 80);
+}
 
 // ---------- title / save slots ----------
 function showTitle() {
@@ -65,7 +72,7 @@ function showGlobe() {
 async function enterCountry(id) {
   const c = worldState().find((w) => w.id === id); if (!c) return showGlobe();
   clearUi(); swap(null);
-  const loading = el(`<div class="gq-toast" style="bottom:50%">Sailing into ${c.name}…</div>`); ui.appendChild(loading);
+  const loading = el(`<div class="gq-toast" style="bottom:50%">${c.id === 'china' ? 'Riding the Silk Road to' : 'Sailing into'} ${c.name}…</div>`); ui.appendChild(loading);
   const mod = await c.load();
   loading.remove();
   const scene = mod.buildCountry({ container: app, ui, data: c.data, onReturnToGlobe: showGlobe, onReenter: () => enterCountry(id), launchArena: (arenaId) => enterArena(arenaId, id) });

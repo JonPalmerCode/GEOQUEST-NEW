@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { buildEarthTexture } from './land.js';
 import { buildLongship } from '../shared/longship.js';
+import { buildCaravan, animateCaravan } from '../shared/caravan.js';
 
 const R = 6;
 const SHIP_H = 0.09;
@@ -33,7 +35,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
   const sun = new THREE.DirectionalLight(0xdfe9f5, 1.7); sun.position.set(10, 8, 6); scene.add(sun);
 
   const globe = new THREE.Group(); scene.add(globe);
-  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 64), new THREE.MeshStandardMaterial({ color: 0x1c3d52, roughness: 0.75 })));
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 64), new THREE.MeshStandardMaterial({ map: buildEarthTexture(), roughness: 0.85 })));
   // thin atmosphere shell
   globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.035, 48, 48), new THREE.MeshBasicMaterial({ color: 0x5aa0d0, transparent: true, opacity: 0.07, side: THREE.BackSide })));
 
@@ -73,8 +75,13 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
   });
 
   // the character piece
-  const ship = buildLongship(); ship.scale.setScalar(0.3); globe.add(ship);
-  const shipPos = (dir, lift = 0) => dir.clone().multiplyScalar(R + SHIP_H + lift);
+  const longship = buildLongship(); longship.scale.setScalar(0.5); globe.add(longship);
+  const caravan = buildCaravan(); caravan.scale.multiplyScalar(0.75); caravan.visible = false; globe.add(caravan);
+  let ship = longship, mode = 'sea';
+  // Journeys that touch China follow the Silk Road by camel caravan; everything else is by sea.
+  const modeFor = (a, b) => (a === 'china' || b === 'china' ? 'land' : 'sea');
+  const setMode = (m) => { mode = m; ship = m === 'land' ? caravan : longship; longship.visible = m === 'sea'; caravan.visible = m === 'land'; };
+  const shipPos = (dir, lift = 0) => dir.clone().multiplyScalar(R + (mode === 'land' ? 0.02 : SHIP_H) + (mode === 'land' ? 0 : lift));
   const placeShip = (dir, headingTo, lift = 0, t = 0) => {
     const up = dir.clone().normalize();
     ship.position.copy(shipPos(up, lift));
@@ -85,7 +92,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
     const z = new THREE.Vector3().crossVectors(fwd, up).normalize(); // right-handed: x(fwd) × y(up) = z
     ship.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd, up, z));
     // gentle sea motion
-    ship.rotateZ(Math.sin(t * 2.2) * 0.06); ship.rotateX(Math.sin(t * 1.7) * 0.04);
+    if (mode === 'sea') { ship.rotateZ(Math.sin(t * 2.2) * 0.06); ship.rotateX(Math.sin(t * 1.7) * 0.04); } else animateCaravan(ship, t, !!travel);
   };
 
   let currentId = startCountryId;
@@ -108,6 +115,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
   function sailTo(toId) {
     if (travel || toId === currentId) return false;
     const a = dirOf(currentId), b = dirOf(toId), angle = a.angleTo(b);
+    setMode(modeFor(currentId, toId));
     travel = { a, b, toId, angle, t: 0, dur: THREE.MathUtils.clamp(2.4 + angle * 5, 3, 7), phase: 'sail' };
     controls.autoRotate = false; controls.enabled = false;
     // route preview
@@ -135,7 +143,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
   const onMove = (e) => {
     const c = travel ? null : pick(e);
     renderer.domElement.style.cursor = c ? 'pointer' : 'grab';
-    if (c) { tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.textContent = c.id === currentId ? `${c.name} (you are here)` : c.unlocked ? `Sail to ${c.name}` : `${c.name} — locked`; } else tip.style.display = 'none';
+    if (c) { tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.textContent = c.id === currentId ? `${c.name} (you are here)` : c.unlocked ? `${modeFor(currentId, c.id) === 'land' ? 'Ride the Silk Road to' : 'Sail to'} ${c.name}` : `${c.name} — locked`; } else tip.style.display = 'none';
   };
   let downAt = null;
   const onDown = (e) => { downAt = [e.clientX, e.clientY]; };
@@ -169,7 +177,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
         const camDir = pos.clone(); const dist = 12 + Math.sin(e * Math.PI) * (2 + travel.angle * 6);
         camera.position.lerp(camDir.multiplyScalar(dist).add(new THREE.Vector3(0, 1.5, 0)), 1 - Math.exp(-dt * 3));
         camera.lookAt(0, 0, 0);
-        wakeT += dt; if (wakeT > 0.05) { wakeT = 0; const w = new THREE.Mesh(wakeGeo, wakeMat.clone()); w.position.copy(ship.position).multiplyScalar((R + 0.03) / ship.position.length()); globe.add(w); wake.push({ m: w, life: 1 }); }
+        wakeT += dt; if (wakeT > 0.05) { wakeT = 0; const w = new THREE.Mesh(wakeGeo, wakeMat.clone()); if (mode === 'land') w.material.color.set(0xd8b878); w.position.copy(ship.position).multiplyScalar((R + 0.03) / ship.position.length()); globe.add(w); wake.push({ m: w, life: 1 }); }
         if (k >= 1) { travel.phase = 'arrive'; travel.t = 0; travel.dur = 1.1; currentId = travel.toId; }
       } else {
         const e = ease(Math.min(1, travel.t));
@@ -187,7 +195,7 @@ export function buildGlobe({ container, countries, startCountryId, onArrive, onL
   frame();
 
   return {
-    sailTo, getCurrent: () => currentId, isTravelling: () => !!travel,
+    sailTo, getMode: () => mode, getCurrent: () => currentId, isTravelling: () => !!travel,
     dispose() {
       cancelAnimationFrame(raf); removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('pointermove', onMove); renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp);
