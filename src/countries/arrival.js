@@ -17,7 +17,7 @@ export function buildCountry({ container, data, onReturnToGlobe }) {
   let raf; const clock = new THREE.Clock();
   (function loop() { raf = requestAnimationFrame(loop); slab.rotation.z = clock.getElapsedTime() * 0.15; camera.lookAt(0, 0, 0); renderer.render(scene, camera); })();
   const note = document.createElement('div'); note.className = 'gq-arrival';
-  note.innerHTML = `<h2>${data.name}</h2><p>You have arrived. On-foot exploration of this country arrives at checkpoint 4.</p>`;
+  note.innerHTML = `<h2>${data.name}</h2><p>You have arrived. On-foot exploration of this country arrives at checkpoint 5.</p>`;
   container.appendChild(note);
   return { dispose() { cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); renderer.dispose(); renderer.domElement.remove(); note.remove(); } };
 }

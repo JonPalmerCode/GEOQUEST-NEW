@@ -92,7 +92,7 @@ export function mountHud({ ui, countryName, subtitle, gate, polygon, onGlobe, on
           if (done) return;
           if (o === correct) {
             done = true; b.classList.add('ok'); opts.querySelectorAll('.gq-opt').forEach((x) => { if (x !== b) x.disabled = true; });
-            fb.innerHTML = ''; const h = el(`<p class="gq-good"></p>`); h.textContent = `That's right  +${reward} Knowledge`; const ex = el(`<p class="gq-explain"></p>`); ex.textContent = explain; fb.append(h, ex);
+            fb.innerHTML = ''; const h = el(`<p class="gq-good"></p>`); h.textContent = reward ? `That's right  +${reward} Knowledge` : `That's right.`; const ex = el(`<p class="gq-explain"></p>`); ex.textContent = explain; fb.append(h, ex);
             acts.innerHTML = ''; const c = el(`<button class="gq-btn">Continue</button>`); c.onclick = () => { closeModal(); onClose?.(); }; acts.appendChild(c); onCorrect?.();
           } else { b.classList.add('bad'); b.disabled = true; fb.innerHTML = ''; const h = el(`<p class="gq-try"></p>`); h.textContent = 'Not quite. No penalty, have another go.'; fb.appendChild(h); }
         };

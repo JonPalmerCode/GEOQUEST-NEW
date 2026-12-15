@@ -138,3 +138,45 @@ export function buildBrokenStone(ex, x, z, rot = 0) {
   ex.updaters.push((dt) => { if (!dir) return; fix = Math.min(1, fix + dt * 0.9); const e = 1 - Math.pow(1 - fix, 3); top.position.y = 1.3 + (1 - e) * 2.2; if (fix >= 1) { dir = 0; paint.visible = true; stump.material = grey; } });
   return { group: g, repair() { top.visible = true; top.position.y = 3.5; fix = 0; dir = 1; }, isRepaired: () => fix >= 1 };
 }
+
+// ring of peaks beyond the 'mountain' edges of a country outline
+export function buildMountains(ex, rng, edgeIdx, { snow = true, rock = 0x6d7480, h = 1 } = {}) {
+  const P = ex.polygon, cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
+  edgeIdx.forEach((e) => {
+    const a = P[e], b = P[(e + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; let nx = -tz, nz = tx; if (nx * (cx - a[0]) + nz * (cz - a[1]) > 0) { nx = -nx; nz = -nz; }
+    for (let d = -4; d < L + 4; d += 4 + rng() * 4) for (let row = 0; row < 2; row++) {
+      const off = 6 + row * 11 + rng() * 6, r = 6 + rng() * 6 + row * 2, ht = (16 + rng() * 16 + row * 8) * h, x = a[0] + tx * d + nx * off, z = a[1] + tz * d + nz * off;
+      const g = new THREE.Group(); g.position.set(x, 0, z);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, ht, 6 + Math.floor(rng() * 3)), std(rock)); m.position.y = ht / 2 - 0.5; m.rotation.y = rng() * 6; g.add(m);
+      if (snow) { const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, ht * 0.42, 7), std(0xf2f5f8, { r: 1 })); cap.position.y = ht - ht * 0.21 - 0.5; cap.rotation.y = m.rotation.y; g.add(cap); }
+      g.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); ex.scene.add(g);
+    }
+  });
+}
+
+// a short run of border posts for a 'land' edge
+export function buildBorderPosts(ex, edge, { color = 0x6b4f33 } = {}) {
+  const P = ex.polygon, a = P[edge], b = P[(edge + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length;
+  let nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; if (nx * (cx - a[0]) + nz * (cz - a[1]) < 0) { nx = -nx; nz = -nz; }
+  for (let d = 0.5; d < L; d += 2.4) { const x = a[0] + (b[0] - a[0]) * d / L + nx * 0.8, z = a[1] + (b[1] - a[1]) * d / L + nz * 0.8; const post = box(0.2, 1.7, 0.2, color, x, 0.85, z); const top = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 4), std(0xb89848)); top.position.set(x, 1.85, z); ex.scene.add(sh(post), sh(top)); }
+}
+
+export function buildMarketStalls(ex, x, z, rot = 0, n = 4) {
+  const cols = [0xb8472d, 0x2f6f8c, 0xd0a23c, 0x6a8c3a];
+  for (let i = 0; i < n; i++) {
+    const g = new THREE.Group(), px = x + (i - (n - 1) / 2) * 4.2, c = cols[i % cols.length]; g.position.set(0, 0, 0);
+    [-1.1, 1.1].forEach((dx) => g.add(box(0.12, 2.1, 0.12, 0x4a3320, px + dx, 1.05, z - 0.8))); [-1.1, 1.1].forEach((dx) => g.add(box(0.12, 1.7, 0.12, 0x4a3320, px + dx, 0.85, z + 0.8)));
+    const awning = box(2.8, 0.1, 2.1, c, px, 2.0, z); awning.rotation.x = 0.16; g.add(awning, box(2.4, 0.8, 0.9, 0x6b4a2e, px, 0.4, z + 0.2));
+    for (let k = 0; k < 4; k++) g.add(box(0.4, 0.25, 0.35, [0xc9b27a, 0x8a5a3a, 0xa8a8a8, 0x7a4a6a][k], px - 0.9 + k * 0.6, 0.93, z + 0.2));
+    ex.scene.add(sh(g)); ex.colliders.push({ x: px, z: z + 0.2, hx: 1.3, hz: 0.55, rot: 0 });
+  }
+}
+
+export function buildDryingRacks(ex, x, z, rot = 0, n = 3) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
+  for (let i = 0; i < n; i++) { const px = i * 3; g.add(box(0.12, 2.0, 0.12, 0x4a3320, px, 1, 0), box(0.12, 2.0, 0.12, 0x4a3320, px + 2.4, 1, 0), box(2.5, 0.1, 0.1, 0x5a4128, px + 1.2, 1.9, 0)); for (let k = 0; k < 5; k++) g.add(box(0.14, 0.7, 0.05, k % 2 ? 0xb8b0a0 : 0x8a6a4a, px + 0.3 + k * 0.45, 1.5, 0)); }
+  ex.scene.add(sh(g)); return g;
+}
+
+// a ring of standing runestones
+export function buildStoneRing(ex, build, x, z, r = 4.2, n = 7) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; build(x + Math.cos(a) * r, z + Math.sin(a) * r, { h: 1.3 + (i % 3) * 0.45, w: 0.8, rot: -a + Math.PI / 2 }); } }

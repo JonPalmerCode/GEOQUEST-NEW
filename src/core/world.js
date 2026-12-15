@@ -11,11 +11,13 @@ import { englandData } from '../data/england.js';
 // For checkpoint 1 every country uses the shared arrival scene; each gets its own map from checkpoint 2.
 const arrival = () => import('../countries/arrival.js');
 const denmark = () => import('../countries/denmark.js');
+const norway = () => import('../countries/norway.js');
+const sweden = () => import('../countries/sweden.js');
 
 export const WORLD = [
   { data: denmarkData, requires: [], hint: 'Your starting country.', load: denmark },
-  { data: norwayData, requires: ['denmark'], hint: 'Gather enough knowledge in Denmark to sail on.', load: arrival },
-  { data: swedenData, requires: ['norway'], hint: 'Gather enough knowledge in Norway to sail on.', load: arrival },
+  { data: norwayData, requires: ['denmark'], hint: 'Gather enough knowledge in Denmark to sail on.', load: norway },
+  { data: swedenData, requires: ['norway'], hint: 'Gather enough knowledge in Norway to sail on.', load: sweden },
   {
     data: englandData, requires: [], load: arrival,
     unlock: () => isCollectionFought(COLLECTIONS.scandinavianUnity.id),

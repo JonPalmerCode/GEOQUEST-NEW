@@ -60,7 +60,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
   function refreshHud() {
     const cost = data.knowledgeToCrossBorder ?? 0;
     hud.setKnowledge(progress.knowledge, progress.crossed ? 1 : Math.min(1, progress.knowledge / cost), progress.crossed ? 'Border crossed ✓ (you can still explore)' : `Needed to sail on: ${cost} Knowledge`, discovered(), landmarks.length, api.extraStatus());
-    if (!progress.crossed && progress.canCrossBorder() && data.leadsTo) hud.setSail(`⛵ Sail on to ${data.leadsTo} (−${cost} Knowledge)`, doCross);
+    if (!progress.crossed && progress.canCrossBorder() && data.leadsTo) hud.setSail(`${data.sailLabel ?? `⛵ Sail on to ${data.leadsTo}`} (−${cost} Knowledge)`, doCross);
     else hud.setSail(null);
   }
   function doCross() {

@@ -84,3 +84,7 @@ button { font:inherit; cursor:pointer; }
 .gq-bt-key { margin-top:10px; font-size:14px; opacity:.92; }
 
 .gq-explore.battling .gq-sail, .gq-explore.battling .gq-prompt, .gq-explore.battling .gq-lockhint { display:none !important; }
+
+.gq-explore.battlemode .gq-kpanel, .gq-explore.battlemode .gq-mapbox, .gq-explore.battlemode .gq-controls, .gq-explore.battlemode .gq-topbtns { display:none !important; }
+
+.gq-raise { background:linear-gradient(#e0b04a,#b8862e); color:#2a1d0a; font-weight:700; box-shadow:0 0 18px rgba(240,190,90,.55); }

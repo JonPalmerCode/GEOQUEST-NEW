@@ -1,4 +1,5 @@
-import { listSlots, startSlot, deleteSlot, getCurrentCountry, setCurrentCountry, activeSlotNumber, hasCrossedBorder, isCollectionFought } from './core/save.js';
+import { listSlots, startSlot, deleteSlot, getCurrentCountry, setCurrentCountry, activeSlotNumber, hasCrossedBorder, isCollectionFought, markCollectionFought, appendJournalEntry } from './core/save.js';
+import { heathenArmyData } from './data/heathenArmy.js';
 import { worldState, setPreviewUnlockAll, getPreviewUnlockAll } from './core/world.js';
 import { COLLECTIONS, getCollectionProgress } from './core/collections.js';
 import { buildGlobe } from './globe/globe.js';
@@ -52,6 +53,7 @@ function showGlobe() {
   const setDev = () => { dev.textContent = getPreviewUnlockAll() ? 'Preview: unlock all ✓' : 'Preview: unlock all countries'; };
   setDev(); dev.onclick = () => { setPreviewUnlockAll(!getPreviewUnlockAll()); showGlobe(); };
   bottom.append(menu, dev);
+  if (prog.isComplete && !isCollectionFought(sc.id)) { const raise = el(`<button class="gq-btn gq-raise">\u2694 Raise the Great Heathen Army</button>`); raise.onclick = enterBattle; bottom.prepend(raise); setTimeout(() => toast('Denmark, Norway and Sweden are united. Raise the Great Heathen Army to open the road to England.', 6000), 800); }
   ui.append(top, bottom);
   window.__gq = { globe, enterCountry };
 }
@@ -66,6 +68,14 @@ async function enterCountry(id) {
   const scene = mod.buildCountry({ container: app, ui, data: c.data, onReturnToGlobe: showGlobe });
   swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
   if (!mod.ownUi) { const back = el(`<div class="gq-bottom"><button class="gq-btn">Return to globe (G)</button></div>`); back.firstChild.onclick = showGlobe; ui.appendChild(back); }
+}
+
+// ---------- the Great Heathen Army battle (from the globe) ----------
+async function enterBattle() {
+  const sc = COLLECTIONS.scandinavianUnity; clearUi(); swap(null);
+  const mod = await import('./countries/heathen-army.js');
+  const scene = mod.buildCountry({ container: app, ui, data: heathenArmyData, onReturnToGlobe: showGlobe, onWon: () => { markCollectionFought(sc.id); appendJournalEntry({ title: 'The Great Heathen Army', text: 'Denmark, Norway and Sweden united to raise the Great Heathen Army. England lay open.' }); } });
+  swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
 }
 
 showTitle();

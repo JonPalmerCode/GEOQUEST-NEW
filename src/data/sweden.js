@@ -6,27 +6,62 @@ export const swedenData = {
   latLon: [59.3, 18.0],
   borderOutline: [[22.18,65.72],[21.21,65.03],[21.37,64.41],[17.85,62.75],[17.12,61.34],[18.79,60.08],[17.87,58.95],[16.83,58.72],[16.45,57.04],[15.88,56.1],[14.67,56.2],[14.1,55.41],[12.94,55.36],[11.03,58.86],[12.3,60.12],[12.63,61.29],[11.99,61.8],[11.93,63.13],[12.58,64.07],[13.57,64.05],[13.92,64.45],[13.56,64.79],[16.77,68.01],[17.73,68.01],[17.99,68.57],[19.88,68.41],[20.03,69.07],[20.65,69.11],[23.54,67.94],[23.57,66.4],[23.9,66.01],[22.18,65.72]],
   outline: [
-    [-1.5, 6], [0.5, 6.2], [2, 3], [2.3, -1], [1.8, -4], [0, -6], [-2.2, -5.5], [-3, -2], [-2.6, 1.5], [-2, 4.5],
+    [1.5, 6], [-0.5, 6.2], [-2, 3], [-2.3, -1], [-1.8, -4], [0, -6], [2.2, -5.5], [3, -2], [2.6, 1.5], [2, 4.5],
   ],
-  // land = short Finland border in the north; mountain = Scandes range
-  // shared with Norway; water = the Baltic coastline
+  // land = Finland border in the north; mountain = the Scandes to the west (shared with Norway); water = the Baltic coast
   edgeTypes: ['land', 'mountain', 'mountain', 'mountain', 'water', 'water', 'water', 'water', 'water', 'water'],
   knowledgeToCrossBorder: 20,
   knowledgeToBattle: 20,
-  landmark: {
-    id: 'birka',
-    name: 'Birka Trading Post',
-    position: [0, 0.3],
-    quiz: {
-      question: 'Danish and Norwegian Vikings mostly raided west toward Britain. Where did Swedish Vikings from Birka mainly travel instead?',
-      options: [
-        'West toward France',
-        'East along Russian rivers toward Byzantium',
-        'South toward Africa',
-        'They stayed in Scandinavia',
-      ],
-      correct: 'East along Russian rivers toward Byzantium',
-      reward: 25,
+  worldScale: 8,
+  subtitle: 'Viking Age · c. 900 AD',
+  leadsTo: 'the Great Heathen Army',
+  sailLabel: '\u2693 Return to the fleet',
+  spawn: [1.825, -0.5], spawnYaw: -Math.PI / 2,
+  playerTunic: 0x3b6a3f,
+  arriveText: 'Your longship reaches Swedish shores. Birka\u2019s markets lie inland, and the royal mounds of Uppsala far to the north.',
+  crossText: 'Denmark, Norway and Sweden are all behind you. Return to the globe and raise the Great Heathen Army.',
+  landmarks: [
+    {
+      id: 'birka', name: 'Birka Trading Post', npcName: 'A Birka merchant', position: [0.8, -0.75],
+      hint: 'Market awnings stand inland from the landing beach.',
+      intro: ['Furs, amber, iron, slaves, silver. Everything passes through Birka.', 'My cousins sail east along the great rivers. Some of them end up serving the emperor in Constantinople.'],
+      quiz: {
+        question: 'Danish and Norwegian Vikings mostly raided west toward Britain and France. Where did Swedish Vikings from places like Birka mainly travel?',
+        options: ['West toward France', 'East along Russian rivers toward the Black Sea and Byzantium', 'South to Africa', 'They never left Scandinavia'],
+        correct: 'East along Russian rivers toward the Black Sea and Byzantium',
+        explain: 'Swedish Vikings, often called the Rus or Varangians, travelled down the great rivers of Russia and Ukraine to the Black Sea and the Caspian. Some became the elite Varangian Guard of the Byzantine emperor.',
+        reward: 25,
+      },
+      journal: { title: 'Birka and the eastern road', text: 'Swedish Vikings looked east. Along Russian rivers they traded furs and slaves for silver, and some reached Constantinople itself.' },
+      revisit: 'Come back with silver and I will sell you anything.',
     },
-  },
+    {
+      id: 'uppsala', name: 'The Sacred Grove at Uppsala', position: [0.6, 3],
+      hint: 'In the north, three great royal mounds surround a hall and an ancient tree.',
+      intro: ['Gamla Uppsala was the seat of the Swedish kings. Three huge mounds still stand here.', 'About two centuries after the Viking Age, a German churchman named Adam of Bremen wrote of a golden temple here, and a great sacrifice every nine years.'],
+      quiz: {
+        question: 'Adam of Bremen described a golden temple at Uppsala and sacrifices hung in a sacred grove. Why do historians treat his account with caution?',
+        options: ['He was a Christian churchman writing around 1075 from second-hand reports, long after the pagan practices he describes', 'He had visited Uppsala himself and wrote the day he left', 'He was a pagan priest', 'His book was lost for a thousand years'],
+        correct: 'He was a Christian churchman writing around 1075 from second-hand reports, long after the pagan practices he describes',
+        explain: 'Adam wrote in the 1070s, relying on informants, and had every reason to paint the old religion as monstrous. Archaeology has found a great hall at Uppsala and evidence of ritual, but the golden temple has never been proven.',
+        reward: 20,
+      },
+      journal: { title: 'Uppsala and Adam of Bremen', text: 'Adam of Bremen wrote of a golden temple and nine-yearly sacrifices at Uppsala. He was a Christian writing a century later, so historians treat his horror story with caution.' },
+      revisit: 'The mounds are older than any king who claims them.',
+    },
+    {
+      id: 'ingvar-stones', name: 'The Ingvar Runestones', position: [-1, -3.25],
+      hint: 'In the south-west, a ring of runestones stands among the birches.',
+      intro: ['About twenty-five runestones in Sweden mourn men who died on one expedition, led by Ingvar the Far-Travelled in the 1030s and 1040s.', 'The stones say the men \u201Cdied in Serkland\u201D.'],
+      quiz: {
+        question: 'The Ingvar runestones say the men died in \u201CSerkland\u201D. Where do historians think that was?',
+        options: ['In the Muslim lands south-east of the Caspian and Black Seas', 'In Iceland', 'In England', 'Somewhere in the Alps'],
+        correct: 'In the Muslim lands south-east of the Caspian and Black Seas',
+        explain: 'Serkland is thought to mean \u201Cland of the Saracens\u201D, the Muslim world reached by Swedish Vikings along the eastern rivers. Ingvar\u2019s expedition seems to have gone disastrously, which is why so many families raised memorial stones.',
+        reward: 15,
+      },
+      journal: { title: 'The Ingvar stones', text: 'Around twenty-five Swedish runestones mourn men who died on Ingvar the Far-Travelled\u2019s expedition to Serkland, probably the Muslim lands beyond the Caspian Sea.' },
+      revisit: 'So many stones for one road east. Few came home.',
+    },
+  ],
 };

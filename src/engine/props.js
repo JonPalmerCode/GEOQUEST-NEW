@@ -42,7 +42,7 @@ export function makeScatter(ex, rng, avoid, pathPts) {
   };
 }
 
-export function buildTrees(ex, rng, sc, { deciduous = 120, pines = 40 } = {}) {
+export function buildTrees(ex, rng, sc, { deciduous = 120, pines = 40, hue = 0.24, light = 0.26 } = {}) {
   const { scene, THREE: T } = ex; const dummy = new T.Object3D();
   const trunkM = std(0x5a4128), leafM = std(0xffffff), pineM = std(0xffffff);
   const make = (n, geo, mat, withColor) => { const m = new T.InstancedMesh(geo, mat, n); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
@@ -54,7 +54,7 @@ export function buildTrees(ex, rng, sc, { deciduous = 120, pines = 40 } = {}) {
     const p = sc.pick(3.5); if (!p || !forest(p[0], p[1])) continue; const s = 0.8 + rng() * 0.7;
     dummy.position.set(p[0], 0.95 * s, p[1]); dummy.scale.set(s, s, s); dummy.rotation.y = rng() * 6; dummy.updateMatrix(); tr1.setMatrixAt(nd, dummy.matrix);
     dummy.position.set(p[0], 2.7 * s, p[1]); dummy.scale.set(s * (1 + rng() * 0.3), s * 0.85, s * (1 + rng() * 0.3)); dummy.updateMatrix(); can.setMatrixAt(nd, dummy.matrix);
-    can.setColorAt(nd, col.setHSL(0.24 + rng() * 0.08, 0.4 + rng() * 0.15, 0.26 + rng() * 0.12)); ex.colliders.push({ x: p[0], z: p[1], r: 0.35 * s }); nd++;
+    can.setColorAt(nd, col.setHSL(hue + rng() * 0.08, 0.4 + rng() * 0.15, light + rng() * 0.12)); ex.colliders.push({ x: p[0], z: p[1], r: 0.35 * s }); nd++;
   }
   for (let i = 0; i < pines * 8 && np < pines; i++) {
     const p = sc.pick(3.5); if (!p || !forest(p[0] + 20, p[1] - 10)) continue; const s = 0.8 + rng() * 0.7;
@@ -86,12 +86,12 @@ export function buildPath(ex, pts, width = 2.2) {
 }
 
 // ---------- buildings & monuments ----------
-export function buildLonghouse(ex, x, z, rot, { len = 11, wid = 4.6 } = {}) {
+export function buildLonghouse(ex, x, z, rot, { len = 11, wid = 4.6, roof: roofColor = 0x9a8648 } = {}) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
   const walls = shadow(new THREE.Mesh(new THREE.BoxGeometry(wid, 2.3, len), std(0x6b4a2e))); walls.position.y = 1.15; g.add(walls);
   for (let i = -4; i <= 4; i++) { const post = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.4, 0.22), std(0x3d2b1a))); [-1, 1].forEach((s) => { const p = post.clone(); p.position.set(s * (wid / 2 + 0.02), 1.2, i * (len / 9)); g.add(p); }); }
   const tri = new THREE.Shape([new THREE.Vector2(-wid / 2 - 0.9, 0), new THREE.Vector2(wid / 2 + 0.9, 0), new THREE.Vector2(0, 2.3)]);
-  const roof = shadow(new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: len + 1.2, bevelEnabled: false }), std(0x9a8648, { r: 1 }))); roof.position.set(0, 2.25, -(len + 1.2) / 2); g.add(roof);
+  const roof = shadow(new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: len + 1.2, bevelEnabled: false }), std(roofColor, { r: 1 }))); roof.position.set(0, 2.25, -(len + 1.2) / 2); g.add(roof);
   const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.1), std(0x2c1e12)); door.position.set(0, 0.9, len / 2 + 0.02); g.add(door);
   const vent = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.5), std(0x4a3320))); vent.position.set(0, 4.5, 0); g.add(vent);
   ex.scene.add(g); ex.colliders.push({ x, z, hx: wid / 2 + 0.15, hz: len / 2 + 0.15, rot });
