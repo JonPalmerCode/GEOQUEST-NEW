@@ -1,0 +1,71 @@
+import { listSlots, startSlot, deleteSlot, getCurrentCountry, setCurrentCountry, activeSlotNumber, hasCrossedBorder, isCollectionFought } from './core/save.js';
+import { worldState, setPreviewUnlockAll, getPreviewUnlockAll } from './core/world.js';
+import { COLLECTIONS, getCollectionProgress } from './core/collections.js';
+import { buildGlobe } from './globe/globe.js';
+
+const app = document.getElementById('app');
+const ui = document.getElementById('ui');
+let current = null; // { dispose }
+
+function clearUi() { ui.replaceChildren(); }
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function toast(msg, ms = 3800) { const t = el(`<div class="gq-toast"></div>`); t.textContent = msg; ui.appendChild(t); setTimeout(() => t.remove(), ms); }
+function swap(next) { current?.dispose(); current = next; }
+
+// ---------- title / save slots ----------
+function showTitle() {
+  swap(null); clearUi();
+  const slots = listSlots();
+  const root = el(`<div class="gq-title"><h1>GEOQUEST</h1><p>Explore the world on foot. Uncover its history.</p><div class="gq-slots"></div></div>`);
+  const wrap = root.querySelector('.gq-slots');
+  for (const s of slots) {
+    const card = el(`<div class="gq-slot"><h3>Save slot ${s.slot}</h3><small></small><div class="row"></div></div>`);
+    card.querySelector('small').textContent = s.exists ? `At ${s.currentCountry} · ${s.crossed} countries crossed · ${s.journal} journal entries · ${new Date(s.updatedAt).toLocaleDateString()}` : 'Empty';
+    const row = card.querySelector('.row');
+    const play = el(`<button class="gq-btn">${s.exists ? 'Continue' : 'New game'}</button>`);
+    play.onclick = () => { startSlot(s.slot, { fresh: !s.exists }); showGlobe(); };
+    row.appendChild(play);
+    if (s.exists) { const del = el(`<button class="gq-btn ghost">Delete</button>`); del.onclick = () => { if (confirm(`Delete save slot ${s.slot}?`)) { deleteSlot(s.slot); showTitle(); } }; row.appendChild(del); }
+    wrap.appendChild(card);
+  }
+  ui.appendChild(root);
+}
+
+// ---------- globe ----------
+function showGlobe() {
+  clearUi();
+  const countries = worldState();
+  const startId = countries.some((c) => c.id === getCurrentCountry()) ? getCurrentCountry() : 'denmark';
+  const globe = buildGlobe({
+    container: app, countries, startCountryId: startId,
+    onArrive: (id) => { setCurrentCountry(id); enterCountry(id); },
+    onLockedClick: (c) => toast(`${c.name} is locked. ${c.hint}`),
+  });
+  swap(globe);
+
+  const sc = COLLECTIONS.scandinavianUnity, prog = getCollectionProgress(sc);
+  const top = el(`<div class="gq-hud-top"><div class="gq-chip"><b>Slot ${activeSlotNumber()}</b> · click a gold beacon to sail · drag to spin · scroll to zoom</div><div class="gq-chip"></div></div>`);
+  top.children[1].innerHTML = `<b>${sc.name}</b> ${prog.completedCount}/${prog.total}${isCollectionFought(sc.id) ? ' — Army raised' : ''}`;
+  const bottom = el(`<div class="gq-bottom"></div>`);
+  const menu = el(`<button class="gq-btn ghost">Save slots</button>`); menu.onclick = showTitle;
+  const dev = el(`<button class="gq-btn ghost"></button>`);
+  const setDev = () => { dev.textContent = getPreviewUnlockAll() ? 'Preview: unlock all ✓' : 'Preview: unlock all countries'; };
+  setDev(); dev.onclick = () => { setPreviewUnlockAll(!getPreviewUnlockAll()); showGlobe(); };
+  bottom.append(menu, dev);
+  ui.append(top, bottom);
+  window.__gq = { globe, enterCountry };
+}
+
+// ---------- country (lazy-loaded) ----------
+async function enterCountry(id) {
+  const c = worldState().find((w) => w.id === id); if (!c) return showGlobe();
+  clearUi(); swap(null);
+  const loading = el(`<div class="gq-toast" style="bottom:50%">Sailing into ${c.name}…</div>`); ui.appendChild(loading);
+  const mod = await c.load();
+  loading.remove();
+  const scene = mod.buildCountry({ container: app, ui, data: c.data, onReturnToGlobe: showGlobe });
+  swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
+  if (!mod.ownUi) { const back = el(`<div class="gq-bottom"><button class="gq-btn">Return to globe (G)</button></div>`); back.firstChild.onclick = showGlobe; ui.appendChild(back); }
+}
+
+showTitle();
