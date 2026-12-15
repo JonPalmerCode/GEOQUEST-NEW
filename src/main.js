@@ -53,7 +53,7 @@ function showGlobe() {
   const setDev = () => { dev.textContent = getPreviewUnlockAll() ? 'Preview: unlock all ✓' : 'Preview: unlock all countries'; };
   setDev(); dev.onclick = () => { setPreviewUnlockAll(!getPreviewUnlockAll()); showGlobe(); };
   bottom.append(menu, dev);
-  if (prog.isComplete && !isCollectionFought(sc.id)) { const raise = el(`<button class="gq-btn gq-raise">\u2694 Raise the Great Heathen Army</button>`); raise.onclick = enterBattle; bottom.prepend(raise); setTimeout(() => toast('Denmark, Norway and Sweden are united. Raise the Great Heathen Army to open the road to England.', 6000), 800); }
+  if (prog.isComplete && !isCollectionFought(sc.id)) { const raise = el(`<button class="gq-btn gq-raise">\u2694 Follow the Great Heathen Army</button>`); raise.onclick = enterBattle; bottom.prepend(raise); setTimeout(() => toast('You have learned the whole Viking north. Now follow the Danish-led Great Heathen Army to England.', 6000), 800); }
   ui.append(top, bottom);
   window.__gq = { globe, enterCountry };
 }
@@ -74,7 +74,7 @@ async function enterCountry(id) {
 async function enterBattle() {
   const sc = COLLECTIONS.scandinavianUnity; clearUi(); swap(null);
   const mod = await import('./countries/heathen-army.js');
-  const scene = mod.buildCountry({ container: app, ui, data: heathenArmyData, onReturnToGlobe: showGlobe, onWon: () => { markCollectionFought(sc.id); appendJournalEntry({ title: 'The Great Heathen Army', text: 'Denmark, Norway and Sweden united to raise the Great Heathen Army. England lay open.' }); } });
+  const scene = mod.buildCountry({ container: app, ui, data: heathenArmyData, onReturnToGlobe: showGlobe, onWon: () => { markCollectionFought(sc.id); appendJournalEntry({ title: 'The Great Heathen Army', text: 'With Scandinavia explored, you followed the Danish-led Great Heathen Army to England, and the road lay open.' }); } });
   swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
 }
 

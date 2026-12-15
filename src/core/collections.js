@@ -10,8 +10,8 @@ export const COLLECTIONS = {
     id: 'scandinavianUnity',
     name: 'Scandinavian Unity',
     memberCountryIds: ['denmark', 'norway', 'sweden'],
-    description: 'Unite Denmark, Norway, and Sweden to raise the Great Heathen Army and open the road to England.',
-    reward: 'Unlocks the Great Heathen Army battle, and England itself.',
+    description: 'Learn the whole Viking north: Denmark, Norway and Sweden. Only then can you follow the Danish-led Great Heathen Army to England.',
+    reward: 'Unlocks the Great Heathen Army battle (a Danish-led force), and England itself.',
   },
 };
 

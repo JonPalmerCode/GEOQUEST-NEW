@@ -19,7 +19,7 @@ export const swedenData = {
   spawn: [1.825, -0.5], spawnYaw: -Math.PI / 2,
   playerTunic: 0x3b6a3f,
   arriveText: 'Your longship reaches Swedish shores. Birka\u2019s markets lie inland, and the royal mounds of Uppsala far to the north.',
-  crossText: 'Denmark, Norway and Sweden are all behind you. Return to the globe and raise the Great Heathen Army.',
+  crossText: 'You have now explored Denmark, Norway and Sweden. Return to the globe and follow the Danish-led Great Heathen Army to England.',
   landmarks: [
     {
       id: 'birka', name: 'Birka Trading Post', npcName: 'A Birka merchant', position: [0.8, -0.75],
