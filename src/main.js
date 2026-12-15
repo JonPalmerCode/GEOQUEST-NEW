@@ -46,7 +46,7 @@ function showGlobe() {
 
   const sc = COLLECTIONS.scandinavianUnity, prog = getCollectionProgress(sc);
   const top = el(`<div class="gq-hud-top"><div class="gq-chip"><b>Slot ${activeSlotNumber()}</b> · click a gold beacon to sail · drag to spin · scroll to zoom</div><div class="gq-chip"></div></div>`);
-  top.children[1].innerHTML = `<b>${sc.name}</b> ${prog.completedCount}/${prog.total}${isCollectionFought(sc.id) ? ' — Army raised' : ''}`;
+  top.children[1].innerHTML = `<b>${sc.name}</b> ${prog.completedCount}/${prog.total}${isCollectionFought(sc.id) ? ' — Army followed' : ''}`;
   const bottom = el(`<div class="gq-bottom"></div>`);
   const menu = el(`<button class="gq-btn ghost">Save slots</button>`); menu.onclick = showTitle;
   const dev = el(`<button class="gq-btn ghost"></button>`);

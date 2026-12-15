@@ -8,7 +8,7 @@ import { hasCrossedBorder } from './save.js';
 export const COLLECTIONS = {
   scandinavianUnity: {
     id: 'scandinavianUnity',
-    name: 'Scandinavian Unity',
+    name: 'The Viking North',
     memberCountryIds: ['denmark', 'norway', 'sweden'],
     description: 'Learn the whole Viking north: Denmark, Norway and Sweden. Only then can you follow the Danish-led Great Heathen Army to England.',
     reward: 'Unlocks the Great Heathen Army battle (a Danish-led force), and England itself.',
