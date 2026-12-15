@@ -1,4 +1,4 @@
-import { listSlots, startSlot, deleteSlot, getCurrentCountry, setCurrentCountry, activeSlotNumber, hasCrossedBorder, isCollectionFought, markCollectionFought, appendJournalEntry } from './core/save.js';
+import { listSlots, startSlot, deleteSlot, getCurrentCountry, setCurrentCountry, activeSlotNumber, hasCrossedBorder, isCollectionFought, markCollectionFought, appendJournalEntry, setCountryFlag, addCountryKnowledge } from './core/save.js';
 import { heathenArmyData } from './data/heathenArmy.js';
 import { worldState, setPreviewUnlockAll, getPreviewUnlockAll } from './core/world.js';
 import { COLLECTIONS, getCollectionProgress } from './core/collections.js';
@@ -65,9 +65,21 @@ async function enterCountry(id) {
   const loading = el(`<div class="gq-toast" style="bottom:50%">Sailing into ${c.name}…</div>`); ui.appendChild(loading);
   const mod = await c.load();
   loading.remove();
-  const scene = mod.buildCountry({ container: app, ui, data: c.data, onReturnToGlobe: showGlobe });
+  const scene = mod.buildCountry({ container: app, ui, data: c.data, onReturnToGlobe: showGlobe, onReenter: () => enterCountry(id), launchArena: (arenaId) => enterArena(arenaId, id) });
   swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
   if (!mod.ownUi) { const back = el(`<div class="gq-bottom"><button class="gq-btn">Return to globe (G)</button></div>`); back.firstChild.onclick = showGlobe; ui.appendChild(back); }
+}
+
+// ---------- battle arenas reached from inside a country (Hastings, the Armada...) ----------
+const ARENAS = {
+  hastings: { load: () => import('./countries/hastings.js'), data: () => import('./data/england.js').then((m) => m.hastingsData), reward: 25, journal: { title: 'The Battle of Hastings', text: 'On 14 October 1066 Harold\u2019s shield wall held for most of a day on Senlac Hill. Then it broke, Harold fell, and William became king.' } },
+  armada: { load: () => import('./countries/armada.js'), data: () => import('./data/england.js').then((m) => m.armadaData), reward: 25, journal: { title: 'Fireships at Calais', text: 'On the night of 7 August 1588 eight English fireships scattered the Armada\u2019s crescent off Calais without burning a single Spanish ship.' } },
+};
+async function enterArena(arenaId, backTo) {
+  const a = ARENAS[arenaId]; clearUi(); swap(null);
+  const [mod, data] = await Promise.all([a.load(), a.data()]);
+  const scene = mod.buildCountry({ container: app, ui, data, onReturnToGlobe: () => enterCountry(backTo), onExit: (won) => { if (won) { setCountryFlag(backTo, arenaId + 'Done'); addCountryKnowledge(backTo, a.reward); appendJournalEntry(a.journal); } enterCountry(backTo); } });
+  swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
 }
 
 // ---------- the Great Heathen Army battle (from the globe) ----------

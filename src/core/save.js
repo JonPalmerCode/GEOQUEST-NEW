@@ -32,3 +32,8 @@ export function hasCrossedBorder(id) { return !!data?.countries[id]?.crossed; }
 export function isCollectionFought(id) { return !!data?.collections[id]?.fought; }
 export function markCollectionFought(id) { data.collections[id] = { ...data.collections[id], fought: true }; flush(); }
 export function appendJournalEntry(entry) { data.journal.push({ ...entry, at: Date.now() }); flush(); }
+
+// ---- per-country flags and rewards written from outside a country scene (e.g. when a battle arena ends) ----
+export function setCountryFlag(id, key, value = true) { const c = (data.countries[id] ??= { knowledge: 0, landmarksAnswered: [], crossed: false, flags: {} }); c.flags = { ...(c.flags ?? {}), [key]: value }; flush(); }
+export function getCountryFlag(id, key) { return data?.countries[id]?.flags?.[key]; }
+export function addCountryKnowledge(id, n) { const c = (data.countries[id] ??= { knowledge: 0, landmarksAnswered: [], crossed: false, flags: {} }); c.knowledge = (c.knowledge ?? 0) + n; flush(); }

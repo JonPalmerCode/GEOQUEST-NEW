@@ -13,13 +13,14 @@ const arrival = () => import('../countries/arrival.js');
 const denmark = () => import('../countries/denmark.js');
 const norway = () => import('../countries/norway.js');
 const sweden = () => import('../countries/sweden.js');
+const england = () => import('../countries/england.js');
 
 export const WORLD = [
   { data: denmarkData, requires: [], hint: 'Your starting country.', load: denmark },
   { data: norwayData, requires: ['denmark'], hint: 'Gather enough knowledge in Denmark to sail on.', load: norway },
   { data: swedenData, requires: ['norway'], hint: 'Gather enough knowledge in Norway to sail on.', load: sweden },
   {
-    data: englandData, requires: [], load: arrival,
+    data: englandData, requires: [], load: england,
     unlock: () => isCollectionFought(COLLECTIONS.scandinavianUnity.id),
     hint: 'Only reachable by raising the Great Heathen Army: complete Denmark, Norway and Sweden.',
   },

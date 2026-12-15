@@ -87,7 +87,23 @@ export function createShieldWall(ex, cfg) {
         if (engaged > enemies.length * 0.6) { if (!contact) { contact = 1; contactT = 0; shake = 1; hud.battle.set({ msg: cfg.lines?.push ?? 'HOLD THE LINE! Push back!', meter: 0, key: 'Tap SPACE rapidly to lean into the shield wall', tone: 'warn' }); }
           contactT += dt; meter = Math.max(0, meter - dt * 0.22); if (input.was('action') || input.was('interact')) { meter = Math.min(1, meter + 0.075); shake = Math.max(shake, 0.25); pushed++; }
           hud.battle.set({ meter }); const timeUp = contactT > 12; allies.forEach((a, i) => { a.armR.rotation.x = -1.0 + Math.sin(pt * 8 + i) * 0.25; a.update(0, 0); a.setShield(1); a.armR.rotation.x = -1.0 + Math.sin(pt * 8 + i) * 0.25; });
-          if (meter >= 1 || timeUp) { phase = 'rout'; pt = 0; hud.battle.set({ msg: meter >= 1 ? (cfg.lines?.win ?? 'The enemy line breaks!') : (cfg.lines?.winSlow ?? 'The line bends but holds, and the enemy falters!'), meter: null, key: '', tone: 'good' }); shake = 1; } }
+          if ((meter >= 1 || timeUp) && cfg.outcome === 'defeat') { phase = 'feint'; pt = 0; held = 0; hud.battle.set({ msg: cfg.lines?.feint ?? 'The enemy line is falling back!', meter: 0, key: 'Hold SPACE to keep your place in the wall', tone: 'warn' }); shake = 0.6; }
+          else if (meter >= 1 || timeUp) { phase = 'rout'; pt = 0; hud.battle.set({ msg: meter >= 1 ? (cfg.lines?.win ?? 'The enemy line breaks!') : (cfg.lines?.winSlow ?? 'The line bends but holds, and the enemy falters!'), meter: null, key: '', tone: 'good' }); shake = 1; } }
+      } else if (phase === 'feint') {
+        const hold = holdKey(); if (hold) held += dt; hud.battle.set({ meter: Math.min(1, pt / 4.2) });
+        enemies.forEach((e) => { e.root.rotation.y = yawOut; e.root.position.addScaledVector(out, 4.2 * dt); e.update(dt, 4.2); });
+        allies.forEach((a, i) => { if (!hold && i % 2 === 0) { a.root.position.addScaledVector(out, 2.2 * dt); a.update(dt, 2.2); } else a.update(0, 0); a.setShield(1); });
+        if (!hold) { player.x += out.x * 1.6 * dt; player.z += out.z * 1.6 * dt; }
+        if (pt > 4.2) { phase = 'turn'; pt = 0; hud.battle.set({ msg: cfg.lines?.turn ?? 'They turn on you!', meter: null, key: '', tone: 'warn' }); shake = 1; }
+      } else if (phase === 'turn') {
+        enemies.forEach((e) => { e.root.rotation.y = yawOut + Math.PI; e.root.position.addScaledVector(out, -7.5 * dt); e.update(dt, 7.5); });
+        allies.forEach((a) => { a.update(0, 0); a.setShield(1); }); shake = Math.max(shake, 0.4);
+        if (pt > 2.2) { phase = 'fall'; pt = 0; hud.battle.set({ msg: cfg.lines?.fall ?? 'The wall breaks.', meter: null, key: '', tone: 'bad' }); shake = 1.2; }
+      } else if (phase === 'fall') {
+        const k = sm(pt / 2.4); allies.forEach((a, i) => { a.root.rotation.x = -k * (1.35 + (i % 3) * 0.1); a.root.position.y = -k * 0.55; });
+        ex.fig.root.rotation.x = -k * 1.4; ex.fig.root.position.y = -k * 0.5;
+        enemies.forEach((e) => e.update(dt, 0));
+        if (pt > 6) { finish(); return; }
       } else if (phase === 'rout') {
         enemies.forEach((e) => { e.root.rotation.y = yawOut; e.root.position.addScaledVector(out, 7 * dt); e.update(dt, 7); e.setShield(0); });
         standard.root.position.addScaledVector(out, 6 * dt); archers.forEach((a) => a.root.position.addScaledVector(out, 6 * dt));
@@ -98,7 +114,8 @@ export function createShieldWall(ex, cfg) {
       if (phase === 'intro') {
         const k = sm((pt - 2.2) / 3.6); A.copy(lineC).addScaledVector(out, 9).addScaledVector(t, 15).setY(7.5); LA.copy(g).addScaledVector(out, 24).setY(1.2); camMain(B); lookMain(LB);
         camPos.lerpVectors(A, B, k); camLook.lerpVectors(LA, LB, k);
-      } else if (phase === 'rout') { const k = sm(pt / 4.5); camMain(A); A.addScaledVector(t, k * 9).addScaledVector(out, k * 4).setY(2.5 + k * 1.5); camPos.copy(A); lookMain(camLook); camLook.addScaledVector(out, k * 4); }
+      } else if (phase === 'fall') { const k = sm(pt / 5); camMain(A); A.addScaledVector(out, -k * 6).setY(2.5 + k * 9); camPos.copy(A); lookMain(camLook); camLook.y = 1.5 - k * 0.5; }
+      else if (phase === 'rout') { const k = sm(pt / 4.5); camMain(A); A.addScaledVector(t, k * 9).addScaledVector(out, k * 4).setY(2.5 + k * 1.5); camPos.copy(A); lookMain(camLook); camLook.addScaledVector(out, k * 4); }
       else { camMain(camPos); lookMain(camLook); }
       camPos.x += (Math.random() - 0.5) * shake * 0.35; camPos.y += (Math.random() - 0.5) * shake * 0.25; camPos.z += (Math.random() - 0.5) * shake * 0.35;
       ex.camera.position.copy(camPos); ex.camera.lookAt(camLook);
@@ -107,7 +124,7 @@ export function createShieldWall(ex, cfg) {
 
     function finish() {
       ex.setCinematic(null); hud.battle.hide(); hud.root.classList.remove('battling'); actors.forEach((a) => scene.remove(a.root)); arrows.forEach((a) => scene.remove(a.m)); actors = []; arrows = [];
-      ex.fig.setShield(0); ex.setFrozen(false); running = false; done = true; onFinish?.({ shielded, volleys, pushed });
+      ex.fig.root.rotation.x = 0; ex.fig.root.position.y = 0; ex.fig.setShield(0); ex.setFrozen(false); running = false; done = true; onFinish?.({ shielded, volleys, pushed });
     }
     start.abort = finish;
   }
