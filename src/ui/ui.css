@@ -88,3 +88,5 @@ button { font:inherit; cursor:pointer; }
 .gq-explore.battlemode .gq-kpanel, .gq-explore.battlemode .gq-mapbox, .gq-explore.battlemode .gq-controls, .gq-explore.battlemode .gq-topbtns { display:none !important; }
 
 .gq-raise { background:linear-gradient(#e0b04a,#b8862e); color:#2a1d0a; font-weight:700; box-shadow:0 0 18px rgba(240,190,90,.55); }
+
+.gq-explore::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 58%, rgba(8,10,16,.38) 100%); }

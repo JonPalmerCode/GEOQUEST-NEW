@@ -21,6 +21,8 @@ export function buildFigure(o = {}) {
   const headG = new THREE.Group(); headG.position.y = 1.58; body.add(headG);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), skinM); head.position.y = 0.06; headG.add(head);
   const beard = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.13, 0.1), hairM); beard.position.set(0, -0.02, 0.07); headG.add(beard);
+  [-1, 1].forEach((sx) => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 6, 5), mat(0x15110d, 0.5, 0)); eye.position.set(sx * 0.05, 0.08, 0.118); headG.add(eye); const brow = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.012), hairM); brow.position.set(sx * 0.05, 0.108, 0.118); headG.add(brow); });
+  const nz = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.04, 0.03), skinM); nz.position.set(0, 0.05, 0.13); headG.add(nz);
   if (helmet) {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), iron); cap.position.y = 0.1; headG.add(cap);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.016, 6, 16), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 0.1; headG.add(rim);

@@ -12,6 +12,7 @@ export const englandData = {
   edgeTypes: ['land', 'water', 'water', 'water', 'water', 'water', 'water', 'water'], // land = short Scottish border in the north
   knowledgeToCrossBorder: 30,
   knowledgeToBattle: 40,
+  leadsTo: 'the wider world', sailLabel: '\u26F5 Sail on from England',
   worldScale: 8,
   subtitle: 'Age of Invasions',
   spawn: [0.2, 0.25], spawnYaw: -Math.PI / 2,

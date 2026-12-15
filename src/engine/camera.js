@@ -8,7 +8,7 @@ export class CameraRig {
     this.forward = new THREE.Vector3(); this.right = new THREE.Vector3(); this._goal = new THREE.Vector3();
   }
   update(dt, player, input, locked) {
-    const sens = locked ? 0.0024 : 0.004;
+    const sens = locked ? 0.0024 : 0.0032;
     this.yaw -= input.look.x * sens; this.pitch = THREE.MathUtils.clamp(this.pitch + input.look.y * sens, -0.35, 1.3);
     this.dist = THREE.MathUtils.clamp(this.dist + input.zoom * 0.6, 3, 10);
     this.forward.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.right.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));

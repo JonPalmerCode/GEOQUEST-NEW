@@ -20,3 +20,21 @@ export function addSecret(ex, { flag, pos, label, lines, title, text, reward = 5
   const prev = ex.extraStatus; ex.extraStatus = () => ` · Secrets ${ex.flag(flag) ? 1 : 0}/${total}`;
   return prev;
 }
+
+// Register a country's landmarks from a compact table: { id: [x, z, reach, glintY, label] }
+export function autoLandmarks(ex, data, defs) {
+  const out = {}; for (const l of data.landmarks) { const d = defs[l.id]; if (!d) { console.warn('[GeoQuest] no placement for landmark', l.id); continue; } out[l.id] = ex.registerLandmark(l, { x: d[0], z: d[1], reach: d[2] ?? 3.6, glintY: d[3] ?? 3, label: d[4] }); } return out;
+}
+
+// A captain who sends you into a history battle arena once you know enough. Sets flag `${arena}Done` (written by the arena on return).
+export function battleCaptain(ex, { launchArena, arena, pos, label, speaker, lines, doneLines, notReady, ready = true }) {
+  const { hud, progress } = ex, flag = arena + 'Done', data = ex.data ?? {};
+  ex.addInteractable({ x: pos[0], z: pos[1], reach: 3.6, label, get done() { return !!ex.flag(flag); },
+    onInteract() {
+      if (ex.flag(flag)) { hud.openDialog({ speaker, lines: doneLines }); return; }
+      if (!progress.canTriggerBattle()) { hud.openDialog({ speaker, lines: notReady ?? ['Learn more of this land first, and then come back to me.', `(Knowledge needed: ${progress.data.knowledgeToBattle}. You have ${progress.knowledge}.)`] }); return; }
+      hud.openDialog({ speaker, lines, onDone: () => { ex.save(); launchArena?.(arena); } });
+    } });
+  ex.addPoi({ x: pos[0], z: pos[1], done: () => !!ex.flag(flag), shown: () => progress.canTriggerBattle() || !!ex.flag(flag) });
+  ex.hintProviders.push(() => (progress.canTriggerBattle() && !ex.flag(flag) ? `${speaker} is ready to take you into a battle (${label.toLowerCase()}).` : null));
+}

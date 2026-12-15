@@ -10,26 +10,39 @@ export function buildSky(scene, { top = 0x6f9bc4, horizon = 0xc9d8de, fog = 0.00
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#' + new THREE.Color(top).getHexString()); gr.addColorStop(0.62, '#' + new THREE.Color(horizon).getHexString()); gr.addColorStop(1, '#' + new THREE.Color(horizon).getHexString()); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; scene.fog = new THREE.FogExp2(horizon, fog);
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sg = sc.getContext('2d'), rg = sg.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(255,250,225,1)'); rg.addColorStop(0.12, 'rgba(255,244,200,0.95)'); rg.addColorStop(0.3, 'rgba(255,225,160,0.35)'); rg.addColorStop(1, 'rgba(255,220,150,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
+  const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, fog: false, opacity: 0.9 })); sun.scale.setScalar(110); sun.position.set(190, 250, 120); sun.renderOrder = -1; scene.add(sun);
 }
 
-function grassTexture(base, rng) {
+function grassTexture(base, rng, hue = 88, sat = 30) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2600; i++) { const l = 0.9 + rng() * 0.3, x = rng() * 256, y = rng() * 256; g.fillStyle = `hsla(${88 + rng() * 30},${30 + rng() * 22}%,${28 + rng() * 22}%,0.35)`; g.fillRect(x, y, 2 + rng() * 3, 2 + rng() * 5 * l); }
+  for (let i = 0; i < 2600; i++) { const l = 0.9 + rng() * 0.3, x = rng() * 256, y = rng() * 256; g.fillStyle = `hsla(${hue + rng() * 30},${sat + rng() * 22}%,${28 + rng() * 22}%,0.35)`; g.fillRect(x, y, 2 + rng() * 3, 2 + rng() * 5 * l); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 7, 1 / 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-export function buildLand(ex, { rng, grass = '#4f7a3e', sand = 0xd8c79a } = {}) {
+function waveNormalMap(rng) {
+  const N = 128, h = new Float32Array(N * N); for (let k = 0; k < 40; k++) { const fx = 1 + Math.floor(rng() * 5), fy = 1 + Math.floor(rng() * 5), ph = rng() * 6.28, a = 0.4 + rng(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] += Math.sin((x * fx + y * fy) / N * 6.2832 + ph) * a; }
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N], dy = h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x], i = (y * N + x) * 4; im.data[i] = 128 - dx * 14; im.data[i + 1] = 128 - dy * 14; im.data[i + 2] = 255; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+export function buildLand(ex, { rng, grass = '#4f7a3e', sand = 0xd8c79a, seaColor = 0x2f607c, hue = 88, sat = 30 } = {}) {
   const { scene, polygon } = ex; const depth = 1.2;
   const shapeOf = (k) => new THREE.Shape(polygon.map(([x, z]) => new THREE.Vector2(x * k, -z * k)));
-  const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(1), { depth, bevelEnabled: false }), [new THREE.MeshStandardMaterial({ map: grassTexture(grass, rng), roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: 0x5a4a35, roughness: 1, flatShading: true })]);
+  const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(1), { depth, bevelEnabled: false }), [new THREE.MeshStandardMaterial({ map: grassTexture(grass, rng, hue, sat), roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: 0x5a4a35, roughness: 1, flatShading: true })]);
   land.rotation.x = -Math.PI / 2; land.position.y = -depth; land.receiveShadow = true; scene.add(land);
   const beach = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(1.028), { depth, bevelEnabled: false }), std(sand, { flat: false }));
   beach.rotation.x = -Math.PI / 2; beach.position.y = -depth - 0.06; beach.receiveShadow = true; scene.add(beach);
   const shallows = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(1.12), { depth: 0.05, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x6fb0bd, roughness: 0.3, transparent: true, opacity: 0.8 }));
   shallows.rotation.x = -Math.PI / 2; shallows.position.y = -0.78; scene.add(shallows);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 1, 1), new THREE.MeshStandardMaterial({ color: 0x2f607c, roughness: 0.25, metalness: 0.15 }));
+  const nm = waveNormalMap(rng); nm.repeat.set(60, 60);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 1, 1), new THREE.MeshStandardMaterial({ color: seaColor, roughness: 0.18, metalness: 0.25, normalMap: nm, normalScale: new THREE.Vector2(0.55, 0.55) }));
   sea.rotation.x = -Math.PI / 2; sea.position.y = -0.8; scene.add(sea);
-  ex.updaters.push((dt, t) => { sea.position.y = -0.8 + Math.sin(t * 0.8) * 0.03; });
+  // foam line where the water meets the shore
+  const foam = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(1.07), { depth: 0.02, bevelEnabled: false }), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }));
+  foam.rotation.x = -Math.PI / 2; foam.position.y = -0.74; scene.add(foam);
+  ex.updaters.push((dt, t) => { sea.position.y = -0.8 + Math.sin(t * 0.8) * 0.03; nm.offset.set(t * 0.004, t * 0.0027); foam.material.opacity = 0.22 + Math.sin(t * 1.3) * 0.08; foam.scale.setScalar(1 + Math.sin(t * 0.9) * 0.004); });
 }
 
 // ---------- scatter helpers ----------

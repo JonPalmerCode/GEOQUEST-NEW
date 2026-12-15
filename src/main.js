@@ -54,8 +54,11 @@ function showGlobe() {
   setDev(); dev.onclick = () => { setPreviewUnlockAll(!getPreviewUnlockAll()); showGlobe(); };
   bottom.append(menu, dev);
   if (prog.isComplete && !isCollectionFought(sc.id)) { const raise = el(`<button class="gq-btn gq-raise">\u2694 Follow the Great Heathen Army</button>`); raise.onclick = enterBattle; bottom.prepend(raise); setTimeout(() => toast('You have learned the whole Viking north. Now follow the Danish-led Great Heathen Army to England.', 6000), 800); }
+  const cw = COLLECTIONS.classicalWorld, cp = getCollectionProgress(cw);
+  const chip2 = el(`<div class="gq-chip"></div>`); chip2.innerHTML = `<b>${cw.name}</b> ${cp.completedCount}/${cp.total}${isCollectionFought(cw.id) ? ' \u2014 Alexander followed' : ''}`; top.appendChild(chip2);
+  if (cp.isComplete && !isCollectionFought(cw.id)) { const g = el(`<button class="gq-btn gq-raise">\u2694 Follow Alexander to Gaugamela</button>`); g.onclick = enterGaugamela; bottom.prepend(g); setTimeout(() => toast('You have learned the classical world. Alexander is marching on the Persian Empire.', 6000), 800); }
   ui.append(top, bottom);
-  window.__gq = { globe, enterCountry };
+  window.__gq = { globe, enterCountry, enterArena, enterGaugamela };
 }
 
 // ---------- country (lazy-loaded) ----------
@@ -75,6 +78,14 @@ const ARENAS = {
   hastings: { load: () => import('./countries/hastings.js'), data: () => import('./data/england.js').then((m) => m.hastingsData), reward: 25, journal: { title: 'The Battle of Hastings', text: 'On 14 October 1066 Harold\u2019s shield wall held for most of a day on Senlac Hill. Then it broke, Harold fell, and William became king.' } },
   armada: { load: () => import('./countries/armada.js'), data: () => import('./data/england.js').then((m) => m.armadaData), reward: 25, journal: { title: 'Fireships at Calais', text: 'On the night of 7 August 1588 eight English fireships scattered the Armada\u2019s crescent off Calais without burning a single Spanish ship.' } },
 };
+const GEN = {
+  kadesh: ['Kadesh, 1274 BC', 'Ramesses II met the Hittite king Muwatalli II at Kadesh, the largest chariot battle ever fought. Both sides claimed victory; the peace treaty that followed is the oldest surviving in the world.'],
+  thermopylae: ['Thermopylae, 480 BC', 'Leonidas and his Spartans, with allied Greeks, held a narrow pass against the Persian army for days before a traitor showed the Persians a path round. The stand bought Greece time.'],
+  marathon: ['Marathon, 490 BC', 'Athenians and Plataeans charged the Persian landing at Marathon and won, defeating a far larger army and saving Athens.'],
+  zama: ['Zama, 202 BC', 'Scipio Africanus defeated Hannibal at Zama, ending the Second Punic War and making Rome master of the western Mediterranean.'],
+  changping: ['Changping, 260 BC', 'Qin defeated Zhao at Changping, the bloodiest battle of the Warring States and a long step towards Qin unifying China.'],
+};
+for (const [k, [title, text]] of Object.entries(GEN)) ARENAS[k] = { load: () => import('./countries/battle-arena.js'), data: () => import('./data/arenas.js').then((m) => m.ARENA_DATA[k]), reward: 25, journal: { title, text } };
 async function enterArena(arenaId, backTo) {
   const a = ARENAS[arenaId]; clearUi(); swap(null);
   const [mod, data] = await Promise.all([a.load(), a.data()]);
@@ -87,6 +98,13 @@ async function enterBattle() {
   const sc = COLLECTIONS.scandinavianUnity; clearUi(); swap(null);
   const mod = await import('./countries/heathen-army.js');
   const scene = mod.buildCountry({ container: app, ui, data: heathenArmyData, onReturnToGlobe: showGlobe, onWon: () => { markCollectionFought(sc.id); appendJournalEntry({ title: 'The Great Heathen Army', text: 'With Scandinavia explored, you followed the Danish-led Great Heathen Army to England, and the road lay open.' }); } });
+  swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
+}
+
+async function enterGaugamela() {
+  const cw = COLLECTIONS.classicalWorld; clearUi(); swap(null);
+  const [mod, m] = await Promise.all([import('./countries/battle-arena.js'), import('./data/arenas.js')]);
+  const scene = mod.buildCountry({ container: app, ui, data: m.ARENA_DATA.gaugamela, onReturnToGlobe: showGlobe, onExit: (won) => { if (won) { markCollectionFought(cw.id); appendJournalEntry({ title: 'Gaugamela, 331 BC', text: 'Alexander\u2019s army broke Darius III\u2019s far larger host at Gaugamela, and the Persian Empire fell to him.' }); } showGlobe(); } });
   swap(scene); window.__gq = { ...window.__gq, explorer: scene.explorer };
 }
 

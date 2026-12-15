@@ -118,7 +118,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
   const f = new THREE.Vector3(), r = new THREE.Vector3(), tmpPos = { x: 0, z: 0 };
   function frame() {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05); time += dt; input.poll();
+    const dt = Math.min(clock.getDelta(), window.__gqMaxDt || 0.05); time += dt; input.poll();
     // movement (camera-relative)
     const m = frozen ? { x: 0, y: 0 } : input.move, len = Math.hypot(m.x, m.y); let tx = 0, tz = 0;
     if (len > 0.01) { const nx = m.x / Math.max(1, len), ny = m.y / Math.max(1, len); f.copy(camRig.forward); r.copy(camRig.right); tx = f.x * ny + r.x * nx; tz = f.z * ny + r.z * nx; }

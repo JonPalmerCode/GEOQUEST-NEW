@@ -9,7 +9,7 @@ export function mountHud({ ui, countryName, subtitle, gate, polygon, onGlobe, on
   panel.querySelector('.gq-cname').textContent = countryName; panel.querySelector('.gq-sub').textContent = subtitle;
   const map = el(`<div class="gq-panel gq-mapbox"><canvas width="176" height="132"></canvas><div class="gq-maphint">M — map</div></div>`);
   const prompt = el(`<div class="gq-prompt" hidden></div>`);
-  const controls = el(`<div class="gq-controls"><b>WASD</b> move · <b>Shift</b> sprint · <b>Mouse</b> look (click to capture) · <b>E</b> / right-click interact · <b>H</b> hint · <b>J</b> journal · <b>F</b> sound</div>`);
+  const controls = el(`<div class="gq-controls"><b>WASD</b> move · <b>Shift</b> sprint · <b>Mouse</b> look (Esc frees cursor) · <b>E</b> / right-click interact · <b>H</b> hint · <b>J</b> journal · <b>F</b> sound</div>`);
   const sail = el(`<button class="gq-btn gq-sail" hidden></button>`);
   const topbar = el(`<div class="gq-topbtns"></div>`);
   const globeBtn = el(`<button class="gq-btn ghost">\u{1F30D} Globe (G)</button>`); globeBtn.onclick = onGlobe;
@@ -18,7 +18,7 @@ export function mountHud({ ui, countryName, subtitle, gate, polygon, onGlobe, on
   topbar.append(globeBtn, jBtn, sBtn);
   const journal = el(`<div class="gq-panel gq-journal" hidden><h3>Journal</h3><div class="gq-jlist"></div><p class="gq-jempty">Nothing yet. Explore, find knowledge points, and your discoveries will be recorded here.</p></div>`);
   jBtn.onclick = () => toggleJournal();
-  const cross = el(`<div class="gq-cross"></div>`), lockHint = el(`<div class="gq-lockhint">Click the game to capture the mouse and look all around. Esc releases it.</div>`);
+  const cross = el(`<div class="gq-cross"></div>`), lockHint = el(`<div class="gq-lockhint">Move the mouse to look around. Esc frees the cursor; click the game to take it back.</div>`);
   document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; cross.classList.toggle('on', on); lockHint.hidden = on; });
   const item = el(`<div class="gq-item" hidden></div>`), bt = el(`<div class="gq-battle" hidden><div class="gq-bt-title"></div><div class="gq-bt-msg"></div><div class="gq-bt-meter" hidden><i></i></div><div class="gq-bt-key"></div></div>`);
   root.append(item, bt, cross, lockHint, panel, map, prompt, controls, sail, topbar, journal);

@@ -6,6 +6,7 @@ import { denmarkData } from '../data/denmark.js';
 import { norwayData } from '../data/norway.js';
 import { swedenData } from '../data/sweden.js';
 import { englandData } from '../data/england.js';
+import { egyptData, romeData, spartaData, athensData, chinaData } from '../data/ancient.js';
 
 // `load` returns the module that exports buildCountry({container, data, onReturnToGlobe}).
 // For checkpoint 1 every country uses the shared arrival scene; each gets its own map from checkpoint 2.
@@ -14,6 +15,11 @@ const denmark = () => import('../countries/denmark.js');
 const norway = () => import('../countries/norway.js');
 const sweden = () => import('../countries/sweden.js');
 const england = () => import('../countries/england.js');
+const egypt = () => import('../countries/egypt.js');
+const rome = () => import('../countries/rome.js');
+const sparta = () => import('../countries/sparta.js');
+const athens = () => import('../countries/athens.js');
+const china = () => import('../countries/china.js');
 
 export const WORLD = [
   { data: denmarkData, requires: [], hint: 'Your starting country.', load: denmark },
@@ -24,6 +30,11 @@ export const WORLD = [
     unlock: () => isCollectionFought(COLLECTIONS.scandinavianUnity.id),
     hint: 'Only reachable by raising the Great Heathen Army: complete Denmark, Norway and Sweden.',
   },
+  { data: egyptData, requires: ['england'], hint: 'Sail on from England to reach the Mediterranean.', load: egypt },
+  { data: romeData, requires: ['egypt'], hint: 'Cross Egypt first.', load: rome },
+  { data: spartaData, requires: ['egypt'], hint: 'Cross Egypt first.', load: sparta },
+  { data: athensData, requires: ['egypt'], hint: 'Cross Egypt first.', load: athens },
+  { data: chinaData, requires: ['england'], hint: 'Sail on from England to follow the long road east.', load: china },
 ];
 
 let previewUnlockAll = false; // checkpoint-review switch, removed later

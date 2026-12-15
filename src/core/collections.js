@@ -13,6 +13,13 @@ export const COLLECTIONS = {
     description: 'Learn the whole Viking north: Denmark, Norway and Sweden. Only then can you follow the Danish-led Great Heathen Army to England.',
     reward: 'Unlocks the Great Heathen Army battle (a Danish-led force), and England itself.',
   },
+  classicalWorld: {
+    id: 'classicalWorld',
+    name: 'The Classical World',
+    memberCountryIds: ['rome', 'sparta', 'athens'],
+    description: 'Learn Rome, Sparta and Athens, the three great powers of the classical Mediterranean. Only then can you follow Alexander the Great to Gaugamela.',
+    reward: 'Unlocks the Battle of Gaugamela, where Alexander ended the Persian Empire.',
+  },
 };
 
 export function getCollectionProgress(collection) {
