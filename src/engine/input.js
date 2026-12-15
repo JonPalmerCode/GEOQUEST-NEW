@@ -1,5 +1,5 @@
 // Input layer adapted from Dead Weight: devices write into one state object, gameplay only reads it.
-const KEYMAP = { KeyE: 'interact', KeyG: 'globe', KeyM: 'map', KeyH: 'hint', KeyJ: 'journal', KeyF: 'sound' };
+const KEYMAP = { KeyE: 'interact', KeyG: 'globe', KeyM: 'map', KeyH: 'hint', KeyJ: 'journal', KeyF: 'sound', Space: 'action' };
 
 export class Input {
   constructor(canvas) {

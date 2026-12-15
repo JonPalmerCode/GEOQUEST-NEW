@@ -35,8 +35,9 @@ export function buildLand(ex, { rng, grass = '#4f7a3e', sand = 0xd8c79a } = {}) 
 // ---------- scatter helpers ----------
 export function makeScatter(ex, rng, avoid, pathPts) {
   const near = (x, z) => avoid.some((a) => Math.hypot(x - a.x, z - a.z) < a.r) || pathPts.some((p) => Math.hypot(x - p.x, z - p.z) < 3.2);
+  const xs = ex.polygon.map((p) => p[0]), zs = ex.polygon.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
   return {
-    pick(minEdge = 3) { for (let i = 0; i < 80; i++) { const x = (rng() * 2 - 1) * 70, z = (rng() * 2 - 1) * 50; if (pointInPolygon(x, z, ex.polygon) && distanceToEdge(x, z, ex.polygon) > minEdge && !near(x, z)) return [x, z]; } return null; },
+    pick(minEdge = 3) { for (let i = 0; i < 80; i++) { const x = x0 + rng() * (x1 - x0), z = z0 + rng() * (z1 - z0); if (pointInPolygon(x, z, ex.polygon) && distanceToEdge(x, z, ex.polygon) > minEdge && !near(x, z)) return [x, z]; } return null; },
     near,
   };
 }

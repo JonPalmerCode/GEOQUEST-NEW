@@ -20,7 +20,8 @@ export function mountHud({ ui, countryName, subtitle, gate, polygon, onGlobe, on
   jBtn.onclick = () => toggleJournal();
   const cross = el(`<div class="gq-cross"></div>`), lockHint = el(`<div class="gq-lockhint">Click the game to capture the mouse and look all around. Esc releases it.</div>`);
   document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; cross.classList.toggle('on', on); lockHint.hidden = on; });
-  root.append(cross, lockHint, panel, map, prompt, controls, sail, topbar, journal);
+  const item = el(`<div class="gq-item" hidden></div>`), bt = el(`<div class="gq-battle" hidden><div class="gq-bt-title"></div><div class="gq-bt-msg"></div><div class="gq-bt-meter" hidden><i></i></div><div class="gq-bt-key"></div></div>`);
+  root.append(item, bt, cross, lockHint, panel, map, prompt, controls, sail, topbar, journal);
   ui.appendChild(root);
   setTimeout(() => controls.classList.add('fade'), 14000);
 
@@ -55,13 +56,22 @@ export function mountHud({ ui, countryName, subtitle, gate, polygon, onGlobe, on
   const api = {
     root, toggleJournal, drawMap, reveal, closeModal,
     setPois(p) { pois = p; },
-    setKnowledge(k, fraction, gateText, discovered, total) { kval.textContent = k; barI.style.width = Math.round(fraction * 100) + '%'; barI.parentElement.classList.toggle('full', fraction >= 1); gateEl.textContent = gateText; disc.textContent = `Discoveries ${discovered}/${total}`; },
+    setKnowledge(k, fraction, gateText, discovered, total, extra = '') { kval.textContent = k; barI.style.width = Math.round(fraction * 100) + '%'; barI.parentElement.classList.toggle('full', fraction >= 1); gateEl.textContent = gateText; disc.textContent = `Discoveries ${discovered}/${total}${extra}`; },
     pulseKnowledge() { panel.classList.remove('pulse'); void panel.offsetWidth; panel.classList.add('pulse'); },
     setPrompt(text) { if (text) { prompt.hidden = false; prompt.innerHTML = `<b>E</b> ${text}`; } else prompt.hidden = true; },
     setSail(label, onClick) { if (!label) { sail.hidden = true; return; } sail.hidden = false; sail.textContent = label; sail.onclick = onClick; },
     toast(msg, ms = 4200) { const t = el(`<div class="gq-toast gq-toast2"></div>`); t.textContent = msg; root.appendChild(t); setTimeout(() => t.remove(), ms); },
     addJournal(title, text) { jempty.hidden = true; const e = el(`<div class="gq-jentry"><b></b><p></p></div>`); e.querySelector('b').textContent = title; e.querySelector('p').textContent = text; jlist.prepend(e); },
     isModalOpen: () => !!modal,
+    setItem(text) { item.hidden = !text; item.textContent = text ? `Carrying: ${text}` : ''; },
+    battle: {
+      show() { bt.hidden = false; }, hide() { bt.hidden = true; },
+      set({ title, msg, meter, key, tone }) {
+        if (title !== undefined) bt.querySelector('.gq-bt-title').textContent = title; if (msg !== undefined) bt.querySelector('.gq-bt-msg').textContent = msg; if (key !== undefined) bt.querySelector('.gq-bt-key').textContent = key;
+        const m = bt.querySelector('.gq-bt-meter'); m.hidden = meter == null; if (meter != null) m.firstChild.style.width = Math.round(Math.max(0, Math.min(1, meter)) * 100) + '%';
+        if (tone !== undefined) bt.dataset.tone = tone;
+      },
+    },
     // dialogue: lines shown one by one, then onDone
     openDialog({ speaker, lines, onDone }) {
       let i = 0; const n = el(`<div class="gq-modal"><div class="gq-card"><div class="gq-speaker"></div><p class="gq-line"></p><div class="gq-actions"><button class="gq-btn">Continue</button></div></div></div>`);

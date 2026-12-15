@@ -7,17 +7,17 @@ export const denmarkData = {
   latLon: [55.7, 9.5], // for the globe view
   borderOutline: [[10.91,56.46],[10.67,56.08],[10.37,56.19],[9.65,55.47],[9.92,54.98],[9.28,54.83],[8.53,54.96],[8.12,55.52],[8.09,56.54],[8.54,57.11],[9.42,57.17],[10.58,57.73],[10.55,57.22],[10.25,56.89],[10.37,56.61],[10.91,56.46]],
   outline: [
-    [-4, 3], [4, 3.4], [5, 0], [4.2, -3], [-2, -3.6], [-3.5, -3.4], [-5, -1],
+    [-4, 3], [4, 3.4], [5, 0], [4.2, -3], [-0.5, -3.6], [-3.5, -3.4], [-5, -1],
   ],
   edgeTypes: ['water', 'water', 'water', 'water', 'land', 'water', 'water'],
   knowledgeToCrossBorder: 20,
-  knowledgeToBattle: 20,
-  worldScale: 12, // outline units -> metres
+  knowledgeToBattle: 40, // unlocks the Danevirke muster
+  worldScale: 8, // outline units -> metres
   subtitle: 'Viking Age · c. 960 AD',
   leadsTo: 'Norway',
   spawn: [-3.7, -0.5], spawnYaw: Math.PI / 2,
   playerTunic: 0x8a2f2a,
-  arriveText: 'Your longship grounds on a Danish beach. Follow the path inland and look for the glimmer of gold.',
+  arriveText: 'Your longship grounds on a Danish beach. Follow the path inland and look for the glimmer of gold. Click the game to look around freely.',
   crossText: 'Enough was learned in Denmark to sail on to Norway.',
   landmarks: [
     {
@@ -61,6 +61,20 @@ export const denmarkData = {
         reward: 15,
       },
       journal: { title: 'The Ladby ship grave', text: 'An early 10th-century chieftain was buried in a full-size ship with horses and dogs. The grave was ransacked soon afterwards, possibly in the conflict between Harald Bluetooth and his son Sweyn.' },
+    },
+    {
+      id: 'painted-stone', name: 'The Broken Rune Stone', position: [-1.16, -2.17],
+      hint: 'A rune stone near the Danevirke gate lost its top in a storm. Ask the village elder what to do about it.',
+      intro: ['You fit the carved fragment onto the broken stump. It slots home with a dull click.', 'Thorgrim\u2019s paint pots stand beside it. Red, black and white, ground from earth and charcoal.'],
+      quiz: {
+        question: 'Today the Jelling stones are plain grey granite. What did they look like when Harald raised them?',
+        options: ['Exactly the same, bare grey stone', 'Painted in bold colours so the runes and carved figures stood out', 'Covered in gold leaf', 'Hidden under a wooden shelter'],
+        correct: 'Painted in bold colours so the runes and carved figures stood out',
+        explain: 'Runestones were painted. The colour has weathered away over a thousand years, but traces of pigment survive on some, and modern reconstructions of the Jelling stones show them blazing in reds, blacks and whites.',
+        reward: 20,
+      },
+      journal: { title: 'Runestones were painted', text: 'The grey stones we see today were once brightly painted. A runestone was a billboard: loud, colourful and meant to be read from far away.' },
+      revisit: ['The stone blazes with colour again. Whoever passes the Danevirke will read it.'],
     },
   ],
 };

@@ -38,7 +38,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
 
   const progress = loadCountryProgress(data.id, data);
   const landmarks = data.landmarks ?? [data.landmark].filter(Boolean);
-  const colliders = []; const interactables = []; const updaters = []; const pois = [];
+  const colliders = []; const interactables = []; const updaters = []; const pois = []; const hintProviders = []; let frozen = false, cinematic = null;
 
   // player
   const player = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, speed: 0 };
@@ -59,7 +59,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
   const discovered = () => landmarks.filter((l) => progress.landmarksAnswered.has(l.id)).length;
   function refreshHud() {
     const cost = data.knowledgeToCrossBorder ?? 0;
-    hud.setKnowledge(progress.knowledge, progress.crossed ? 1 : Math.min(1, progress.knowledge / cost), progress.crossed ? 'Border crossed ✓ (you can still explore)' : `Needed to sail on: ${cost} Knowledge`, discovered(), landmarks.length);
+    hud.setKnowledge(progress.knowledge, progress.crossed ? 1 : Math.min(1, progress.knowledge / cost), progress.crossed ? 'Border crossed ✓ (you can still explore)' : `Needed to sail on: ${cost} Knowledge`, discovered(), landmarks.length, api.extraStatus());
     if (!progress.crossed && progress.canCrossBorder() && data.leadsTo) hud.setSail(`⛵ Sail on to ${data.leadsTo} (−${cost} Knowledge)`, doCross);
     else hud.setSail(null);
   }
@@ -96,7 +96,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
           }
         },
       });
-      if (it.done) { hud.openDialog({ speaker: lm.name, lines: [lm.revisit ?? 'You have already learned what this place has to teach.'] }); return; }
+      if (it.done) { const rv = typeof lm.revisit === 'function' ? lm.revisit() : [lm.revisit ?? 'You have already learned what this place has to teach.']; hud.openDialog({ speaker: lm.npcName ?? lm.name, lines: rv, onDone: lm.onRevisit }); return; }
       if (lm.intro?.length) hud.openDialog({ speaker: lm.npcName ?? lm.name, lines: lm.intro, onDone: quiz }); else quiz();
     };
     return it;
@@ -120,7 +120,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05); time += dt; input.poll();
     // movement (camera-relative)
-    const m = input.move, len = Math.hypot(m.x, m.y); let tx = 0, tz = 0;
+    const m = frozen ? { x: 0, y: 0 } : input.move, len = Math.hypot(m.x, m.y); let tx = 0, tz = 0;
     if (len > 0.01) { const nx = m.x / Math.max(1, len), ny = m.y / Math.max(1, len); f.copy(camRig.forward); r.copy(camRig.right); tx = f.x * ny + r.x * nx; tz = f.z * ny + r.z * nx; }
     const top = input.sprint && len > 0.1 ? SPRINT : WALK, a = Math.min(1, dt * 10);
     player.vx += (tx * top - player.vx) * a; player.vz += (tz * top - player.vz) * a;
@@ -131,18 +131,18 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     fig.root.position.set(player.x, 0, player.z); fig.root.rotation.y = player.yaw; fig.update(dt, player.speed);
     const prevPhase = Math.floor(fig.phase / Math.PI); stepPhase = prevPhase; if (fig._lastStep !== prevPhase && player.speed > 1) audio.step(player.speed > 5); fig._lastStep = prevPhase;
 
-    camRig.update(dt, player, input, input.locked);
+    if (cinematic) cinematic(dt, camera); else camRig.update(dt, player, input, input.locked);
     sun.position.set(player.x + 22, 38, player.z + 14); sun.target.position.set(player.x, 0, player.z);
 
     // interaction
-    current = hud.isModalOpen() ? null : findInteractable();
+    current = hud.isModalOpen() || frozen ? null : findInteractable();
     hud.setPrompt(current ? (current.done && current.landmark ? `${current.label} (revisit)` : current.label) : null);
     if (input.was('interact') && current && !hud.isModalOpen()) current.onInteract();
     if (input.was('globe')) onReturnToGlobe();
     if (input.was('journal')) hud.toggleJournal();
     if (input.was('sound')) { audio.start(); hud.toast(audio.toggle() ? 'Sound on' : 'Sound off', 1400); }
     if (input.was('map')) hud.root.querySelector('.gq-mapbox').classList.toggle('big');
-    if (input.was('hint')) { const next = landmarks.find((l) => !progress.landmarksAnswered.has(l.id)); hud.toast(next ? `Hint: ${next.hint ?? 'Keep exploring. Look for the glimmer of gold.'}` : 'You have found everything here. Time to sail on.', 6000); }
+    if (input.was('hint')) { const custom = hintProviders.map((h) => h()).find(Boolean); if (custom) hud.toast(`Hint: ${custom}`, 7000); else { const next = landmarks.find((l) => !progress.landmarksAnswered.has(l.id)); hud.toast(next ? `Hint: ${next.hint ?? 'Keep exploring. Look for the glimmer of gold.'}` : 'You have found everything here. Time to sail on.', 6000); } }
     if (input.drag || input.keys.size) audio.start();
 
     for (const u of updaters) u(dt, time, player);
@@ -162,6 +162,13 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     addInteractable, registerLandmark, addGlint, insidePolygon: (x, z) => pointInPolygon(x, z, polygon),
     start() { refreshHud(); if (progress.knowledge || discovered()) landmarks.filter((l) => progress.landmarksAnswered.has(l.id)).forEach((l) => hud.addJournal(l.journal?.title ?? l.name, l.journal?.text ?? l.quiz.explain)); frame(); hud.toast(data.arriveText ?? `You arrive in ${data.name}.`, 5000); },
     teleport(x, z) { player.x = x; player.z = z; },
+    camera, scene, renderer, audio, hintProviders, extraStatus: () => '',
+    setFrozen(v) { frozen = v; if (v) { player.vx = player.vz = 0; } }, setCinematic(fn) { cinematic = fn; if (!fn) { camRig.target.set(player.x, 1.45, player.z); } },
+    flag: (k) => progress.flags[k], setFlag(k, v = true) { progress.flags[k] = v; saveCountryProgress(data.id, progress); },
+    save() { saveCountryProgress(data.id, progress); }, refresh: refreshHud,
+    addPoi(p) { pois.push(p); },
+    note(title, text) { appendJournalEntry({ title, text }); hud.addJournal(title, text); hud.toast(`Journal updated: ${title}`, 3600); audio.ping(); },
+    grant(n, title, text) { progress.knowledge += n; saveCountryProgress(data.id, progress); if (title) { appendJournalEntry({ title, text }); hud.addJournal(title, text); } hud.pulseKnowledge(); audio.ping(); refreshHud(); },
     dispose() { cancelAnimationFrame(raf); removeEventListener('resize', onResize); renderer.domElement.removeEventListener('pointerdown', click); input.dispose(); audio.dispose(); hud.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
   return api;

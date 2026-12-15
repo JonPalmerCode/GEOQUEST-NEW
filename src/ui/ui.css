@@ -73,3 +73,14 @@ button { font:inherit; cursor:pointer; }
 .gq-cross { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:0 0 0 2px rgba(0,0,0,.4); opacity:0; pointer-events:none !important; transition:opacity .3s; }
 .gq-cross.on { opacity:.9; }
 .gq-lockhint { position:absolute; top:70px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid rgba(212,162,76,.5); border-radius:20px; padding:7px 16px; font-size:13px; pointer-events:none !important; }
+
+.gq-item { position:absolute; left:50%; top:18px; transform:translateX(-50%); background:var(--panel); border:1px solid rgba(212,162,76,.6); border-radius:20px; padding:6px 16px; font-size:13px; pointer-events:none !important; }
+.gq-battle { position:absolute; left:50%; top:12%; transform:translateX(-50%); width:min(560px,92vw); text-align:center; pointer-events:none !important; text-shadow:0 2px 6px rgba(0,0,0,.8); }
+.gq-bt-title { font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+.gq-bt-msg { font-size:24px; margin:6px 0 10px; font-weight:600; }
+.gq-battle[data-tone="warn"] .gq-bt-msg { color:#ff8a6a; } .gq-battle[data-tone="good"] .gq-bt-msg { color:#b9e08a; }
+.gq-bt-meter { height:12px; background:rgba(0,0,0,.55); border:1px solid rgba(212,162,76,.6); border-radius:7px; overflow:hidden; margin:0 auto; width:70%; }
+.gq-bt-meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,#b8862e,#f2c45a); }
+.gq-bt-key { margin-top:10px; font-size:14px; opacity:.92; }
+
+.gq-explore.battling .gq-sail, .gq-explore.battling .gq-prompt, .gq-explore.battling .gq-lockhint { display:none !important; }

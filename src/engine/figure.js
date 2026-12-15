@@ -8,7 +8,7 @@ const mat = (color, r = 0.7, m = 0.05) => new THREE.MeshStandardMaterial({ color
  * Forward is +Z. options: tunic, trousers, accent, skin, hair, helmet (bool), staff (bool), shield (bool)
  */
 export function buildFigure(o = {}) {
-  const { tunic = 0x7a2f2a, trousers = 0x4a3f33, accent = 0xc9a24a, skin = 0xd9a77e, hair = 0x6b4a2b, helmet = true, staff = false, shield = true } = o;
+  const { tunic = 0x7a2f2a, trousers = 0x4a3f33, accent = 0xc9a24a, skin = 0xd9a77e, hair = 0x6b4a2b, helmet = true, staff = false, shield = true, shieldColor = 0x8a2f2a } = o;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const iron = mat(0x8c9097, 0.4, 0.7), leather = mat(0x4b3626), cloth = mat(tunic), pants = mat(trousers), skinM = mat(skin, 0.8, 0), hairM = mat(hair, 0.9, 0), gold = mat(accent, 0.35, 0.5);
 
@@ -38,9 +38,10 @@ export function buildFigure(o = {}) {
   const legL = mkLimb(-0.11, 0.9, 0.82, 0.085, pants, body), legR = mkLimb(0.11, 0.9, 0.82, 0.085, pants, body);
   [legL, legR].forEach((l) => { const boot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.24), leather); boot.position.set(0, -0.8, 0.04); l.add(boot); const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.2, 8), leather); wrap.position.y = -0.62; l.add(wrap); });
 
+  let shieldG = null;
   if (shield) {
-    const sh = new THREE.Group(); sh.position.set(0, 1.25, -0.2); body.add(sh);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 20), mat(0x8a2f2a, 0.6)); disc.rotation.x = Math.PI / 2; sh.add(disc);
+    const sh = shieldG = new THREE.Group(); sh.position.set(0, 1.25, -0.2); body.add(sh);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 20), mat(shieldColor, 0.6)); disc.rotation.x = Math.PI / 2; sh.add(disc);
     const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), iron); boss.position.z = -0.03; sh.add(boss);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.018, 6, 24), gold); sh.add(ring);
   }
@@ -64,6 +65,8 @@ export function buildFigure(o = {}) {
       body.rotation.z = Math.sin(f.phase) * 0.03 * k; body.rotation.x = k * 0.05 * (speed > 4.5 ? 2 : 1);
       f.speed = speed;
     },
+    // raise: 0 = slung on the back, 1 = held up in front (shield wall)
+    setShield(a) { if (!shieldG) return; shieldG.position.set(0.04 * a, 1.25 - 0.05 * a, -0.2 + 0.52 * a); shieldG.rotation.y = a > 0.5 ? Math.PI : 0; shieldG.rotation.x = -0.1 * a; armL.rotation.x = -1.1 * a + armL.rotation.x * (1 - a); },
     lookAt(yawOffset) { headG.rotation.y = THREE.MathUtils.clamp(yawOffset, -1, 1); },
   };
   return f;
