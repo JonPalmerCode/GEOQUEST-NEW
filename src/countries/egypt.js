@@ -11,7 +11,7 @@ export const ownUi = true;
 export function buildCountry({ container, ui, data, onReturnToGlobe, launchArena }) {
   const ex = createExplorer({ container, ui, data, onReturnToGlobe });
   const rng = mulberry(2560), { scene, hud, progress, THREE: T } = ex; ex.data = data;
-  buildSky(scene, { top: 0x4f9ad6, horizon: 0xf0d9a8, fog: 0.0078 });
+  buildSky(scene, { top: 0x4f9ad6, horizon: 0xf0d9a8, fog: 0.0078, hills: 0xc79d62, hillH: 16 });
   scene.children.find((c) => c.isHemisphereLight).color.set(0xffe2b8);
   buildLand(ex, { rng, grass: '#cdb070', hue: 38, sat: 22, sand: 0xe5cf9a, seaColor: 0x2b7f8c });
   const spawn = ex.toWorld(data.spawn), done = (id) => progress.landmarksAnswered.has(id);
@@ -20,7 +20,7 @@ export function buildCountry({ container, ui, data, onReturnToGlobe, launchArena
   const pathPts = [...buildPath(ex, [spawn, [22, -4], [19.5, -8], [10, -8], [3.5, -8], [-6, -9.5], [-12, -9.5]], 2.6), ...buildPath(ex, [[26, 4], [28.5, 12], [30, 22], [24.5, 22]], 2), ...buildPath(ex, [[22, -4], [15, -11], [10, -24], [9, -29]], 1.6)];
   const avoid = [[P.giza, 22], [P.sphinx, 9], [P.temple, 11], [P.pylon, 6], [P.priest, 3], [[22, -14], 12], [P.scarab, 4], [P.senet, 3], [P.captain, 4], [[-24, -8], 8], [[-28, 6], 7]].map(([p, r]) => ({ x: p[0], z: p[1], r }));
   const sc = makeScatter(ex, rng, avoid, pathPts);
-  scatterTrees(ex, rng, sc, 'palm', 34, { gap: 4 }); buildGrassAndRocks(ex, rng, sc, { tufts: 500, rocks: 60 }); buildFlowers(ex, rng, sc, 30); buildDunes(ex, rng, 18);
+  scatterTrees(ex, rng, sc, 'palm', 34, { gap: 4 }); buildGrassAndRocks(ex, rng, sc, { tufts: 260, rocks: 60, hue: 0.1, sat: 0.4, light: 0.4 }); buildFlowers(ex, rng, sc, 30); buildDunes(ex, rng, 18);
   buildMountains(ex, rng, [5, 6, 7], { snow: false, rock: 0xb89a62, h: 0.65 });
 
   // monuments

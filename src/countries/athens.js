@@ -15,7 +15,7 @@ export function buildCountry({ container, ui, data, onReturnToGlobe, launchArena
   const pathPts = [...buildPath(ex, [spawn, [-20, 2], [-12, 6], [-4, 2], [4, -2], [10, -5]], 2.8), ...buildPath(ex, [[-12, 6], [-14, 10]], 2), ...buildPath(ex, [[-8, 0], [-6, -8]], 2), ...buildPath(ex, [[10, -5], [16, -6]], 2)];
   const avoid = [[P.parth, 14], [P.stoa, 9], [P.pnyx, 8], [P.captain, 4], [P.sherd, 3], [[16, 16], 8]].map(([p, r]) => ({ x: p[0], z: p[1], r }));
   const sc = makeScatter(ex, rng, avoid, pathPts);
-  scatterTrees(ex, rng, sc, 'olive', 40); scatterTrees(ex, rng, sc, 'cypress', 8); buildGrassAndRocks(ex, rng, sc, { tufts: 700, rocks: 40 }); buildBushes(ex, rng, sc, 40); buildFlowers(ex, rng, sc, 160);
+  scatterTrees(ex, rng, sc, 'olive', 40); scatterTrees(ex, rng, sc, 'cypress', 8); buildGrassAndRocks(ex, rng, sc, { tufts: 700, rocks: 40, hue: 0.17, sat: 0.38, light: 0.3 }); buildBushes(ex, rng, sc, 40); buildFlowers(ex, rng, sc, 160);
   buildMound(ex, 16, 22, 10, 4.5);
   buildTemple(ex, P.parth[0], P.parth[1], 0, { cols: 8, depth: 17, h: 5.4 });
   buildTemple(ex, P.stoa[0], P.stoa[1], 0.2, { cols: 6, depth: 9, h: 3.6, pediment: false, color: 0xe2d9c0 });

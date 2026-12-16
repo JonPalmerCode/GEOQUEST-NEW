@@ -6,7 +6,8 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 const shadow = (m, cast = true, recv = true) => { m.traverse?.((c) => { if (c.isMesh) { c.castShadow = cast; c.receiveShadow = recv; } }); m.castShadow = cast; m.receiveShadow = recv; return m; };
 
 // ---------- sky, sea, land ----------
-export function buildSky(scene, { top = 0x6f9bc4, horizon = 0xc9d8de, fog = 0.0075 } = {}) {
+export function buildSky(scene, { top = 0x6f9bc4, horizon = 0xc9d8de, fog = 0.0075, hills, hillH = 26 } = {}) {
+  if (hills !== null) buildHills(scene, hills ?? new THREE.Color(horizon).lerp(new THREE.Color(0x4c6c78), 0.42), hillH);
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#' + new THREE.Color(top).getHexString()); gr.addColorStop(0.62, '#' + new THREE.Color(horizon).getHexString()); gr.addColorStop(1, '#' + new THREE.Color(horizon).getHexString()); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; scene.fog = new THREE.FogExp2(horizon, fog);
@@ -78,10 +79,10 @@ export function buildTrees(ex, rng, sc, { deciduous = 120, pines = 40, hue = 0.2
   [tr1, can, tr2, cone].forEach((m, i) => { m.count = i < 2 ? nd : np; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 
-export function buildGrassAndRocks(ex, rng, sc, { tufts = 1100, rocks = 45 } = {}) {
+export function buildGrassAndRocks(ex, rng, sc, { tufts = 1100, rocks = 45, hue = 0.26, sat = 0.5, light = 0.2 } = {}) {
   const { scene, THREE: T } = ex, d = new T.Object3D(), col = new T.Color();
   const g = new T.InstancedMesh(new T.ConeGeometry(0.11, 0.34, 4), std(0xffffff, { flat: true }), tufts); g.receiveShadow = true; let n = 0;
-  for (let i = 0; i < tufts * 3 && n < tufts; i++) { const p = sc.pick(1.6); if (!p) continue; const s = 0.6 + rng() * 0.9; d.position.set(p[0], 0.25 * s, p[1]); d.scale.set(s, s * (0.8 + rng() * 0.6), s); d.rotation.set((rng() - 0.5) * 0.3, rng() * 6, (rng() - 0.5) * 0.3); d.updateMatrix(); g.setMatrixAt(n, d.matrix); g.setColorAt(n, col.setHSL(0.26 + rng() * 0.07, 0.5, 0.2 + rng() * 0.1)); n++; }
+  for (let i = 0; i < tufts * 3 && n < tufts; i++) { const p = sc.pick(1.6); if (!p) continue; const s = 0.6 + rng() * 0.9; d.position.set(p[0], 0.25 * s, p[1]); d.scale.set(s, s * (0.8 + rng() * 0.6), s); d.rotation.set((rng() - 0.5) * 0.3, rng() * 6, (rng() - 0.5) * 0.3); d.updateMatrix(); g.setMatrixAt(n, d.matrix); g.setColorAt(n, col.setHSL(hue + rng() * 0.07, sat, light + rng() * 0.1)); n++; }
   g.count = n; scene.add(g);
   const rk = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), std(0xffffff), rocks); rk.castShadow = rk.receiveShadow = true; n = 0;
   for (let i = 0; i < rocks * 3 && n < rocks; i++) { const p = sc.pick(1.5); if (!p) continue; const s = 0.25 + rng() * rng() * 1.2; d.position.set(p[0], s * 0.35, p[1]); d.scale.set(s * (1 + rng() * 0.6), s * 0.7, s * (1 + rng() * 0.6)); d.rotation.set(rng(), rng() * 6, rng()); d.updateMatrix(); rk.setMatrixAt(n, d.matrix); rk.setColorAt(n, col.setHSL(0.08, 0.04, 0.5 + rng() * 0.2)); if (s > 0.9) ex.colliders.push({ x: p[0], z: p[1], r: s * 0.85 }); n++; }
@@ -190,4 +191,16 @@ export function buildClouds(ex, rng, n = 9) {
     g.position.set((rng() - 0.5) * 300, 60 + rng() * 25, (rng() - 0.5) * 200); ex.scene.add(g); const sp = 1.2 + rng();
     ex.updaters.push((dt) => { g.position.x += sp * dt; if (g.position.x > 170) g.position.x = -170; });
   }
+}
+
+/** A ring of far-off hills so the horizon is never a flat line. Fog fades them into the sky. */
+export function buildHills(scene, color, height = 26) {
+  const N = 96, R = 210, pos = [], idx = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const h = (i) => { const a = (i / N) * Math.PI * 2; return height * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(a * 3 + 1) * Math.sin(a * 5 + 2)) + rnd() * 0.25); };
+  for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, hh = i === N ? h(0) : h(i); pos.push(Math.cos(a) * R, -4, Math.sin(a) * R, Math.cos(a) * R, hh, Math.sin(a) * R); }
+  for (let i = 0; i < N; i++) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false })); m.userData.follow = true; m.renderOrder = -1; scene.add(m);
+  return m;
 }

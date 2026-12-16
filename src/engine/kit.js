@@ -3,7 +3,7 @@ import { buildFigure } from './figure.js';
 // Small helpers shared by country scenes.
 export function person(ex, opts, [x, z], reach = 0.5) {
   const f = buildFigure(opts); f.root.position.set(x, 0, z); ex.scene.add(f.root); ex.colliders.push({ x, z, r: reach });
-  ex.updaters.push((dt, t, p) => { const dx = p.x - x, dz = p.z - z; let d = Math.atan2(dx, dz) - f.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.hypot(dx, dz) < 14) f.root.rotation.y += d * Math.min(1, dt * 3); f.update(dt, 0); });
+  ex.updaters.push((dt, t, p) => { const dx = p.x - x, dz = p.z - z; let d = Math.atan2(dx, dz) - f.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.hypot(dx, dz) < 14) f.root.rotation.y += d * Math.min(1, dt * 3); f.update(dt, 0); const ph = x * 1.7 + z; f.armR.rotation.x += Math.sin(t * 1.3 + ph) * 0.035; f.armL.rotation.x += Math.sin(t * 1.1 + ph + 1) * 0.03; f.body.rotation.y = Math.sin(t * 0.5 + ph) * 0.04; if (Math.hypot(dx, dz) >= 14) f.lookAt(Math.sin(t * 0.35 + ph) * 0.6); else f.lookAt(0); });
   return f;
 }
 

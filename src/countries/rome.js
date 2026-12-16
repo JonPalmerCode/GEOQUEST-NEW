@@ -13,13 +13,13 @@ export function buildCountry({ container, ui, data, onReturnToGlobe, launchArena
   buildLand(ex, { rng, grass: '#7f8f4a', hue: 70, sat: 26, seaColor: 0x2b6f98 });
   const spawn = ex.toWorld(data.spawn), P = { colo: [-12, -22], arch: [8, -4], temple: [22, 10], aq: [[-28, 26], [6, 26]], captain: [22, -14], coin: [-28, -4] };
   const pathPts = [...buildPath(ex, [spawn, [-22, 2], [-12, -3], [-4, 2], [8, -1], [16, 4]], 2.8), ...buildPath(ex, [[-18, 2], [-14, 12], [-10, 21]], 2), ...buildPath(ex, [[8, -1], [16, -8], [22, -12]], 2)];
-  const avoid = [[P.colo, 19], [P.arch, 7], [P.temple, 11], [[-10, 26], 6], [P.captain, 4], [P.coin, 3], [[24, -6], 6], [[-24, 10], 6], [[-18, 22], 6], [[14, 2], 3], [[14, 8], 3]].map(([p, r]) => ({ x: p[0], z: p[1], r }));
+  const avoid = [[P.colo, 19], [P.arch, 7], [P.temple, 11], [[-10, 26], 6], [P.captain, 4], [P.coin, 3], [[24, -6], 6], [[-18, 22], 6], [[14, 2], 3], [[14, 8], 3]].map(([p, r]) => ({ x: p[0], z: p[1], r }));
   const sc = makeScatter(ex, rng, avoid, pathPts);
   scatterTrees(ex, rng, sc, 'cypress', 26); scatterTrees(ex, rng, sc, 'pine', 16); scatterTrees(ex, rng, sc, 'olive', 12); buildGrassAndRocks(ex, rng, sc, { tufts: 900, rocks: 30 }); buildBushes(ex, rng, sc, 50); buildFlowers(ex, rng, sc, 200);
   buildColosseum(ex, P.colo[0], P.colo[1], 0.3, 16); buildArch(ex, P.arch[0], P.arch[1], 0, { w: 7, h: 9 });
   buildTemple(ex, P.temple[0], P.temple[1], Math.PI / 2, { cols: 6, depth: 11, h: 4.6, pediment: true });
   buildAqueduct(ex, P.aq[0], P.aq[1], 9);
-  buildRomanVilla(ex, 24, -6, 0.3); buildRomanVilla(ex, -24, 10, -0.4); buildRomanVilla(ex, -18, 22 - 6, 0.2);
+  buildRomanVilla(ex, 24, -6, 0.3); buildRomanVilla(ex, -18, 22 - 6, 0.2);
   buildStatue(ex, 14, 2, { rot: -0.6 }); buildStatue(ex, 14, 8, { rot: -0.9, color: 0xc9b98a }); buildMarketStalls(ex, 2, 12, 0, 3); buildWell(ex, 4, 5); buildAmphorae(ex, 6, 14, 3); buildAmphorae(ex, -2, 6, 3);
   buildBanner(ex, P.captain[0] + 2, P.captain[1] - 1.5, 0xa8332a);
   person(ex, { tunic: 0xf0ead6, trousers: 0xf0ead6, hair: 0x4a3a2a, helmet: false, shield: false, staff: true }, [9.6, 0.4]);

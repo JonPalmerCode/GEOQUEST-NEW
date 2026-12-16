@@ -126,6 +126,16 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     return best;
   }
 
+  // footstep dust: a small pool of soft puffs kicked up while moving
+  const dustTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,0.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const dustCol = new THREE.Color(data.dust ?? (data.climate > 0.75 ? 0xd9bd8a : 0xb9b29a));
+  const puffs = Array.from({ length: 28 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: dustCol, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; scene.add(sp); return { sp, life: 0, max: 1, vy: 0 }; });
+  let dustAcc = 0;
+  function updateDust(dt) {
+    dustAcc += dt * player.speed;
+    while (dustAcc > 1.1 && player.speed > 1.5) { dustAcc -= 1.1; const q = puffs.find((u) => u.life <= 0); if (!q) break; q.life = q.max = 0.7 + Math.random() * 0.3; q.vy = 0.3 + Math.random() * 0.3; q.sp.position.set(player.x - Math.sin(player.yaw) * 0.3 + (Math.random() - 0.5) * 0.3, 0.12, player.z - Math.cos(player.yaw) * 0.3 + (Math.random() - 0.5) * 0.3); q.sp.visible = true; }
+    for (const q of puffs) { if (q.life <= 0) continue; q.life -= dt; const k = 1 - q.life / q.max; q.sp.position.y += q.vy * dt; q.sp.scale.setScalar(0.25 + k * 0.7); q.sp.material.opacity = Math.max(0, (1 - k) * 0.38); if (q.life <= 0) q.sp.visible = false; }
+  }
   // ---- loop ----
   const clock = new THREE.Clock(); let raf, time = 0, stepPhase = 0, hudT = 0;
   const f = new THREE.Vector3(), r = new THREE.Vector3(), tmpPos = { x: 0, z: 0 };
@@ -141,7 +151,7 @@ export function createExplorer({ container, ui, data, onReturnToGlobe }) {
     resolveCircle(tmpPos, RADIUS, colliders); constrainToPolygon(tmpPos, RADIUS + 0.3, polygon);
     player.x = tmpPos.x; player.z = tmpPos.z; player.speed = Math.hypot(player.vx, player.vz);
     if (player.speed > 0.4) { const want = Math.atan2(player.vx, player.vz); let d = want - player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); player.yaw += d * Math.min(1, dt * 12); }
-    fig.root.position.set(player.x, 0, player.z); fig.root.rotation.y = player.yaw; fig.update(dt, player.speed);
+    fig.root.position.set(player.x, 0, player.z); fig.root.rotation.y = player.yaw; fig.update(dt, player.speed); updateDust(dt);
     const prevPhase = Math.floor(fig.phase / Math.PI); stepPhase = prevPhase; if (fig._lastStep !== prevPhase && player.speed > 1) audio.step(player.speed > 5); fig._lastStep = prevPhase;
 
     if (cinematic) cinematic(dt, camera); else camRig.update(dt, player, input, input.locked);
